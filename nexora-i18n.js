@@ -239,6 +239,7 @@ const dict={
 "Paiement unique":"مرة وحدة بلا اشتراك",
 "Paiement mensuel":"بالشهر",
 "Forte demande cette semaine.":"الطلب كثير هاد السيمانة.",
+"48 heures":"48 ساعة",
 "Commandez maintenant : votre carte et votre support seront préparés sous ":"طلب دابا، والكارطة والستاند ديالك غادي يوجدو فـ ",
 " heures. Ensuite, il faudra attendre le prochain créneau de production.":" ساعة. من بعد، كتسنى الفوج الجاي.",
 "Prix de lancement":"ثمن الإطلاق",
