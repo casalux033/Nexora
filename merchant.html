@@ -23,7 +23,7 @@ async function start(){
  const {data:admin}=await sb.from('platform_admins').select('user_id').eq('user_id',user.id).maybeSingle();if(admin){location.href='./admin.html';return}
  const {data:s,error:se}=await sb.from('shops').select('id,name,slug,created_at').eq('owner_user_id',user.id).maybeSingle();
  if(se||!s){$('shopName').textContent='Aucun commerce associé';$('customers').innerHTML='<div class="empty">Aucun commerce trouvé pour ce compte. Contactez l’administrateur NEXORA.</div>';return}
- shop=s;$('shopName').textContent=s.name;await Promise.all([loadCustomers(),loadRewards(),loadHistory()]);
+ shop=s;$('shopName').textContent=s.name;await loadCustomers();await loadRewards();await loadHistory();
 }
 async function loadCustomers(){
  const {data,error}=await sb.from('customers').select('id,full_name,phone,created_at,loyalty_cards(id,card_number,points)').eq('shop_id',shop.id).order('created_at',{ascending:false});
