@@ -79,6 +79,8 @@ const dict={
 "Content de vous revoir.":"مرحبا برجوعك.",
 "Connectez-vous à votre espace commerçant.":"دخل للمساحة ديال المحل ديالك.",
 "Nom du commerce":"سمية المحل",
+"Logo du commerce (facultatif)":"لوغو المحل (اختياري)",
+"Ajoutez le logo de votre commerce pour le voir sur la carte. Image jusqu’à 3 Mo.":"زيد لوغو المحل باش يبان فالكارطة. الصورة حتى لـ 3 ميغا.",
 "Adresse e-mail":"الإيميل",
 "Mot de passe":"كلمة السر",
 "Créer mon compte":"صايب الحساب",
