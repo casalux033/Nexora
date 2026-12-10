@@ -20,7 +20,7 @@ footer{border-top:1px solid #253229;padding:27px 0;color:#819083;font-size:11px}
 @media(max-width:560px){.wrap{width:min(100% - 30px,1160px)}header{height:68px}.nav-actions .outline{display:none}.hero{padding:48px 0}.hero h1{letter-spacing:-2px}.hero-copy{font-size:14px}.preview{padding:15px}.grid3,.steps,.faq{grid-template-columns:1fr}.content{padding:54px 0!important}.offer{grid-template-columns:1fr;padding:23px}.offer h2{font-size:25px}.foot{flex-direction:column}}
 .mobile-nav{display:none;position:absolute;top:68px;left:0;right:0;background:#101812;border-bottom:1px solid var(--line);padding:15px 20px}.mobile-nav.open{display:grid;gap:14px}.mobile-nav a{color:#dce8dc;font-size:14px;padding:5px}
 </style>
-</head>
+<style>.nexora-lang{border:1px solid #435444;background:#1a261d;color:#dff2d7;border-radius:9px;padding:8px 12px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;margin-inline-start:8px}.nexora-lang:hover{border-color:#c5f36b;color:#c5f36b}html[dir="rtl"] body{font-family:Tahoma,Arial,sans-serif}html[dir="rtl"] .brand{direction:ltr}html[dir="rtl"] .hero h1,html[dir="rtl"] .hero-copy,html[dir="rtl"] .section-head,html[dir="rtl"] .tile,html[dir="rtl"] .step,html[dir="rtl"] .faq,html[dir="rtl"] .offer,html[dir="rtl"] .panel,html[dir="rtl"] .metric-label{text-align:right}html[dir="rtl"] input{direction:rtl;text-align:right}html[dir="rtl"] input[type=email],html[dir="rtl"] input[type=password]{direction:ltr;text-align:left}html[dir="rtl"] .nav-actions{direction:ltr}html[dir="rtl"] .top,html[dir="rtl"] .headright{direction:ltr}</style></head>
 <body>
 <header>
  <div class="wrap nav">
@@ -61,4 +61,4 @@ footer{border-top:1px solid #253229;padding:27px 0;color:#819083;font-size:11px}
 <script>
 const menuBtn=document.getElementById('menuBtn'),mobileNav=document.getElementById('mobileNav');menuBtn.addEventListener('click',()=>mobileNav.classList.toggle('open'));mobileNav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>mobileNav.classList.remove('open')));
 </script>
-</body></html>
+<script src="./nexora-i18n.js"></script></body></html>
