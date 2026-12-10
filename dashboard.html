@@ -105,7 +105,7 @@ async function loadCustomers(){
   }
   el('shopCount').textContent=String(shops?.length||0);if(!shops?.length){list.textContent='Aucun commerce associé à ce compte.';msg.textContent='Aucun commerce associé.';return;}
   const shop=shops[0];nexoraShopId=shop.id;list.innerHTML='<div style="padding:13px 0"><strong>'+safe(shop.name)+'</strong><div class="muted" style="font-size:12px">Identifiant : '+safe(shop.slug)+'</div></div>';
-  await Promise.all([loadCustomers(),loadRewards()]);msg.textContent='Votre espace commerçant est prêt.';
+  await Promise.all([loadCustomers(),loadRewards()]);renderCustomers();msg.textContent='Votre espace commerçant est prêt.';
  }catch(e){showError('Erreur inattendue',e);}
 })();
 el('customerForm').addEventListener('submit',async ev=>{
