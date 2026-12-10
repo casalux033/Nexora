@@ -26,9 +26,9 @@ footer{border-top:1px solid #253229;padding:27px 0;color:#819083;font-size:11px}
  <div class="wrap nav">
   <a class="brand" href="./"><span class="logo">N</span>NEXORA</a>
   <nav class="links"><a href="#plateforme">Plateforme</a><a href="#fonctionnement">Comment ça marche</a><a href="#offres">Offres</a><a href="#faq">FAQ</a></nav>
-  <div class="nav-actions"><a class="btn outline" href="./auth.html">Connexion commerçant</a><a class="btn" href="./auth.html?mode=signup">Essayer gratuitement ↗</a><button class="menu-btn" id="menuBtn" aria-label="Ouvrir le menu">☰</button></div>
+  <div class="nav-actions"><a class="btn outline" href="./auth.html?mode=login">Connexion commerçant</a><a class="btn" href="./auth.html?mode=signup">Essayer gratuitement ↗</a><button class="menu-btn" id="menuBtn" aria-label="Ouvrir le menu">☰</button></div>
  </div>
- <nav class="mobile-nav" id="mobileNav"><a href="#plateforme">Plateforme</a><a href="#fonctionnement">Comment ça marche</a><a href="#offres">Offres</a><a href="#faq">FAQ</a><a href="./auth.html">Connexion commerçant</a><a href="./admin-login.html">Super Admin</a></nav>
+ <nav class="mobile-nav" id="mobileNav"><a href="#plateforme">Plateforme</a><a href="#fonctionnement">Comment ça marche</a><a href="#offres">Offres</a><a href="#faq">FAQ</a><a href="./auth.html?mode=login">Connexion commerçant</a><a href="./admin-login.html">Super Admin</a></nav>
 </header>
 <main>
  <section class="wrap hero">
@@ -49,7 +49,7 @@ footer{border-top:1px solid #253229;padding:27px 0;color:#819083;font-size:11px}
   <div class="step"><div class="step-no">02 / CLIENTS</div><h3>Ajoutez vos clients</h3><p>Enregistrez vos clients et créez leur carte de fidélité avec un QR Code individuel.</p></div>
   <div class="step"><div class="step-no">03 / FIDÉLITÉ</div><h3>Récompensez-les</h3><p>Distribuez des points, définissez vos récompenses et suivez l'activité de votre commerce.</p></div>
  </div></section>
- <section class="wrap content" id="offres"><div class="offer"><div><div class="eyebrow">NEXORA POUR LES COMMERÇANTS</div><h2>Prêt à lancer votre programme ?</h2><p>Créez votre compte commerçant en ligne ou connectez-vous à votre espace pour retrouver vos clients, cartes et récompenses.</p></div><div class="offer-actions"><a class="btn" href="./auth.html?mode=signup">Commencer gratuitement ↗</a><a class="btn outline" href="./auth.html">Se connecter</a></div></div></section>
+ <section class="wrap content" id="offres"><div class="offer"><div><div class="eyebrow">NEXORA POUR LES COMMERÇANTS</div><h2>Prêt à lancer votre programme ?</h2><p>Créez votre compte commerçant en ligne ou connectez-vous à votre espace pour retrouver vos clients, cartes et récompenses.</p></div><div class="offer-actions"><a class="btn" href="./auth.html?mode=signup">Commencer gratuitement ↗</a><a class="btn outline" href="./auth.html?mode=login">Se connecter</a></div></div></section>
  <section class="wrap content" id="faq"><div class="section-head"><div class="eyebrow">BESOIN D'AIDE ?</div><h2>Questions fréquentes.</h2></div><div class="faq">
   <details><summary>Est-ce que chaque commerce a son propre espace ?</summary><p>Oui. Chaque commerçant se connecte à son compte et accède uniquement aux données de son commerce.</p></details>
   <details><summary>Comment inscrire mon commerce ?</summary><p>Utilisez « Essayer gratuitement », renseignez le nom du commerce et vos identifiants, puis suivez les étapes de connexion.</p></details>
@@ -57,7 +57,7 @@ footer{border-top:1px solid #253229;padding:27px 0;color:#819083;font-size:11px}
   <details><summary>Qui peut gérer tous les commerces ?</summary><p>Seul le compte Super Admin dispose d'une vue globale sur l'ensemble de la plateforme.</p></details>
  </div></section>
 </main>
-<footer><div class="wrap foot"><span>© 2026 NEXORA. Tous droits réservés.</span><div class="foot-links"><a href="./auth.html">Espace commerçant</a><a href="./admin-login.html">Super Admin</a></div><span>La fidélité, simplement.</span></div></footer>
+<footer><div class="wrap foot"><span>© 2026 NEXORA. Tous droits réservés.</span><div class="foot-links"><a href="./auth.html?mode=login">Espace commerçant</a><a href="./admin-login.html">Super Admin</a></div><span>La fidélité, simplement.</span></div></footer>
 <script>
 const menuBtn=document.getElementById('menuBtn'),mobileNav=document.getElementById('mobileNav');menuBtn.addEventListener('click',()=>mobileNav.classList.toggle('open'));mobileNav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>mobileNav.classList.remove('open')));
 </script>
