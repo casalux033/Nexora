@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c0e0d"><title>Super Admin — NEXORA</title>
+<style>
+:root{--bg:#0c0e0d;--panel:#151816;--panel2:#1b211d;--line:#2a342d;--text:#f4f6f2;--muted:#98a49b;--lime:#c5f36b;--red:#ff8b82}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#1c2b1d 0,transparent 34%),var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:inherit;text-decoration:none}button,input{font:inherit}.shell{max-width:1200px;margin:auto;padding:0 24px}
+header{height:76px;border-bottom:1px solid #242c26;display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:18px;font-weight:900;letter-spacing:3px}.mark{display:inline-grid;place-items:center;width:33px;height:33px;border-radius:10px;background:var(--lime);color:#111;margin-right:10px}
+.headright{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:12px}.btn{border:1px solid #38443a;border-radius:10px;padding:10px 14px;background:#202820;color:#eff5ed;font-weight:750;cursor:pointer}.btn.primary{background:var(--lime);color:#10130e;border-color:var(--lime)}
+main{padding:34px 0 70px}.eyebrow{color:var(--lime);font-size:10px;font-weight:850;letter-spacing:2.2px;text-transform:uppercase}
+h1{font-size:34px;letter-spacing:-1.4px;margin:7px 0}h2{font-size:17px;margin:0}.sub{color:var(--muted);margin:4px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:26px 0}.panel{background:linear-gradient(145deg,#171d19,#121613);border:1px solid var(--line);border-radius:16px;padding:19px}
+.kpi-label{color:var(--muted);font-size:11px}.kpi-value{font-size:30px;font-weight:850;letter-spacing:-1px;margin-top:5px}.kpi-note{font-size:10px;color:#b7c4b9;margin-top:3px}
+.layout{display:grid;grid-template-columns:1.3fr .7fr;gap:14px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+input{width:min(100%,260px);background:#0c100d;border:1px solid #344036;border-radius:9px;padding:10px 12px;color:var(--text);outline:none}
+.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:570px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #29312b}th{font-size:10px;color:var(--muted);letter-spacing:1px;font-weight:800}td{font-size:12px}.store{font-weight:800}.slug{font-size:10px;color:var(--muted)}.pill{display:inline-block;border:1px solid #3c5137;background:#1d2b1c;color:var(--lime);padding:4px 8px;border-radius:20px;font-size:10px;font-weight:800}
+.barlist{display:grid;gap:13px}.barrow{display:grid;grid-template-columns:100px 1fr 54px;align-items:center;gap:9px;font-size:11px}.barname{color:#dfe7df;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.track{height:8px;border-radius:20px;background:#28312a;overflow:hidden}.fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#86b93e,var(--lime))}.barvalue{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.activity{display:grid;gap:10px}.activity-item{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #29312b;padding-bottom:10px;font-size:12px}.activity-item span:last-child{color:var(--muted);white-space:nowrap}
+.status{padding:13px 15px;border:1px solid #344036;border-radius:11px;background:#151d17;color:#d8e9d2;font-size:12px;margin-top:16px}.empty{text-align:center;color:var(--muted);padding:24px}.hidden{display:none!important}
+@media(max-width:850px){.kpis{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}
+@media(max-width:520px){.shell{padding:0 15px}header{height:66px}.headright{gap:7px}.headright #adminEmail{display:none}h1{font-size:28px}.kpis{gap:9px}.panel{padding:15px}.kpi-value{font-size:25px}}
+</style>
+</head>
+<body>
+<header class="shell">
+ <a class="brand" href="./"><span class="mark">N</span>NEXORA</a>
+ <div class="headright"><span class="pill">SUPER ADMIN</span><span id="adminEmail">Vérification…</span><button class="btn" id="logout">Déconnexion</button></div>
+</header>
+<main class="shell">
+ <div class="eyebrow">CENTRE DE CONTRÔLE</div>
+ <h1>Vue globale de la plateforme</h1>
+ <p class="sub">Suivez les commerces, les clients et l'activité de fidélité depuis un seul espace.</p>
+ <section class="kpis">
+  <article class="panel"><div class="kpi-label">STORES INSCRITS</div><div class="kpi-value" id="storeCount">—</div><div class="kpi-note">Commerçants enregistrés</div></article>
+  <article class="panel"><div class="kpi-label">CLIENTS INSCRITS</div><div class="kpi-value" id="customerCount">—</div><div class="kpi-note">Tous les stores confondus</div></article>
+  <article class="panel"><div class="kpi-label">POINTS EN CIRCULATION</div><div class="kpi-value" id="pointsCount">—</div><div class="kpi-note">Soldes actuels des cartes</div></article>
+  <article class="panel"><div class="kpi-label">OPÉRATIONS DE POINTS</div><div class="kpi-value" id="operationCount">—</div><div class="kpi-note">Historique total</div></article>
+ </section>
+ <section class="layout">
+  <article class="panel">
+   <div class="panel-head"><div><div class="eyebrow">RÉSEAU</div><h2>Stores & commerçants</h2></div><input id="search" placeholder="Rechercher un store…" aria-label="Rechercher un store"></div>
+   <div class="tablewrap"><table><thead><tr><th>STORE</th><th>CLIENTS</th><th>POINTS</th><th>INSCRIPTION</th><th>STATUT</th></tr></thead><tbody id="storesBody"><tr><td colspan="5" class="empty">Chargement des stores…</td></tr></tbody></table></div>
+  </article>
+  <div style="display:grid;gap:14px;align-content:start">
+   <article class="panel"><div class="panel-head"><div><div class="eyebrow">RÉPARTITION</div><h2>Points par store</h2></div></div><div class="barlist" id="storeBars"><div class="empty">Chargement…</div></div></article>
+   <article class="panel"><div class="panel-head"><div><div class="eyebrow">ACTIVITÉ</div><h2>Dernières opérations</h2></div></div><div class="activity" id="recentActivity"><div class="empty">Chargement…</div></div></article>
+  </div>
+ </section>
+ <div class="status" id="status" role="status">Vérification des autorisations…</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>new Intl.NumberFormat('fr-FR').format(Number(n)||0);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let storesData=[];
+function dateShort(v){if(!v)return '—';return new Intl.DateTimeFormat('fr-FR',{day:'2-digit',month:'short',year:'numeric'}).format(new Date(v));}
+function renderStores(){
+ const term=$('search').value.trim().toLowerCase();
+ const rows=storesData.filter(s=>(s.name+' '+s.slug).toLowerCase().includes(term));
+ $('storesBody').innerHTML=rows.length?rows.map(s=>'<tr><td><div class="store">'+esc(s.name)+'</div><div class="slug">'+esc(s.slug)+'</div></td><td>'+fmt(s.customerCount)+'</td><td>'+fmt(s.points)+'</td><td>'+dateShort(s.created_at)+'</td><td><span class="pill">ACTIF</span></td></tr>').join(''):'<tr><td colspan="5" class="empty">Aucun store trouvé.</td></tr>';
+ const top=[...storesData].sort((a,b)=>b.points-a.points).slice(0,6),max=Math.max(1,...top.map(x=>x.points));
+ $('storeBars').innerHTML=top.length?top.map(s=>'<div class="barrow"><div class="barname" title="'+esc(s.name)+'">'+esc(s.name)+'</div><div class="track"><div class="fill" style="width:'+Math.max(2,Math.round(s.points/max*100))+'%"></div></div><div class="barvalue">'+fmt(s.points)+'</div></div>').join(''):'<div class="empty">Aucun store pour le moment.</div>';
+}
+async function init(){
+ const sb=window.nexoraSupabase;
+ if(!sb){$('status').textContent='Service indisponible. Vérifiez supabase-config.js.';return;}
+ const {data:{user},error:authError}=await sb.auth.getUser();
+ if(authError||!user){location.href='./auth.html';return;}
+ $('adminEmail').textContent=user.email||'Administrateur';
+ const {data:admin,error:adminError}=await sb.from('platform_admins').select('user_id').eq('user_id',user.id).maybeSingle();
+ if(adminError||!admin){$('status').textContent='Accès refusé : ce compte ne possède pas les droits Super Admin.';$('status').style.color='#ffaaa3';$('storeCount').textContent='—';return;}
+ const [shopRes,customerRes,cardRes,txRes]=await Promise.all([
+  sb.from('shops').select('id,name,slug,created_at').order('created_at',{ascending:false}),
+  sb.from('customers').select('id,shop_id'),
+  sb.from('loyalty_cards').select('id,shop_id,points'),
+  sb.from('point_transactions').select('id,shop_id,transaction_type,points,created_at').order('created_at',{ascending:false}).limit(12)
+ ]);
+ const err=[shopRes,customerRes,cardRes,txRes].find(x=>x.error);
+ if(err){$('status').textContent='Erreur de chargement : '+err.error.message;$('status').style.color='#ffaaa3';return;}
+ const shops=shopRes.data||[],customers=customerRes.data||[],cards=cardRes.data||[],txs=txRes.data||[];
+ storesData=shops.map(s=>{const ownCustomers=customers.filter(c=>c.shop_id===s.id),ownCards=cards.filter(c=>c.shop_id===s.id);return {...s,customerCount:ownCustomers.length,points:ownCards.reduce((sum,c)=>sum+(Number(c.points)||0),0)};});
+ $('storeCount').textContent=fmt(shops.length);$('customerCount').textContent=fmt(customers.length);$('pointsCount').textContent=fmt(cards.reduce((sum,c)=>sum+(Number(c.points)||0),0));
+ // Fetch the total transaction count separately; recent activity is limited to the latest 12 rows.
+ const {count:txCount,error:countError}=await sb.from('point_transactions').select('id',{count:'exact',head:true});
+ if(countError){$('operationCount').textContent=fmt(txs.length);}else{$('operationCount').textContent=fmt(txCount||0);}
+ renderStores();
+ const shopNames=new Map(shops.map(s=>[s.id,s.name]));
+ $('recentActivity').innerHTML=txs.length?txs.slice(0,7).map(t=>'<div class="activity-item"><span><strong>'+esc(shopNames.get(t.shop_id)||'Store')+'</strong><br><span style="color:var(--muted)">'+esc(t.transaction_type==='earn'?'Points ajoutés':t.transaction_type==='redeem'?'Points utilisés':'Ajustement')+'</span></span><span>'+((t.transaction_type==='redeem'?'−':'+')+fmt(t.points))+' pts<br>'+dateShort(t.created_at)+'</span></div>').join(''):'<div class="empty">Aucune opération enregistrée.</div>';
+ $('status').textContent='Accès Super Admin confirmé · Données actualisées.';
+}
+$('search').addEventListener('input',renderStores);
+$('logout').addEventListener('click',async()=>{await window.nexoraSupabase.auth.signOut();location.href='./auth.html';});
+init().catch(e=>{$('status').textContent='Erreur inattendue : '+e.message;$('status').style.color='#ffaaa3';});
+</script>
+</body></html>
