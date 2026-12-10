@@ -1,47 +1,71 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10110f"><title>Dashboard — NEXORA</title><style>
 :root{--bg:#0c0e0d;--panel:#151816;--line:#2a312c;--text:#f4f6f2;--muted:#9ba69e;--lime:#c5f36b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}.shell{max-width:1100px;margin:auto;padding:0 24px}.top{height:76px;border-bottom:1px solid #222923;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:900;letter-spacing:3px}.mark{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--lime);color:#111;margin-right:9px}.btn{border:0;border-radius:9px;padding:11px 16px;background:var(--lime);color:#111;font-weight:800;cursor:pointer}.ghost{background:#202720;color:#e9f2e7;border:1px solid #354036}.muted{color:var(--muted)}main{padding:48px 0}.eyebrow{color:var(--lime);font-size:11px;font-weight:800;letter-spacing:2px}h1{font-size:36px;letter-spacing:-1.5px;margin:8px 0}h2{font-size:19px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:26px 0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px}.metric{font-size:28px;font-weight:850}.metric-label{font-size:12px;color:var(--muted)}input{padding:12px;border-radius:9px;background:#0e120f;border:1px solid #354036;color:white;width:min(100%,380px);margin:8px 8px 8px 0}.msg{color:#d9f5b7;font-size:13px;margin-top:12px}.empty{padding:35px;text-align:center;color:var(--muted)}@media(max-width:700px){.grid{grid-template-columns:1fr}h1{font-size:29px}.shell{padding:0 17px}}
-</style></head><body><header class="shell top"><div class="brand"><span class="mark">N</span>NEXORA</div><button class="btn ghost" id="logout">Déconnexion</button></header><main class="shell"><div class="eyebrow">ESPACE COMMERÇANT</div><h1 id="welcome">Votre tableau de bord</h1><p class="muted">Gérez votre commerce et votre programme de fidélité depuis un seul endroit.</p><section class="grid"><div class="panel"><div class="metric" id="shopCount">—</div><div class="metric-label">Mon commerce</div></div><div class="panel"><div class="metric">0</div><div class="metric-label">Clients inscrits · bientôt disponible</div></div><div class="panel"><div class="metric">0</div><div class="metric-label">Points distribués · bientôt disponible</div></div></section><section class="panel"><div class="eyebrow">CONFIGURATION</div><h2>Mon commerce</h2><div id="shopList" class="muted">Chargement…</div><p class="muted" style="font-size:12px">La gestion des clients, cartes QR et récompenses arrive dans les prochaines étapes.</p></section><div class="msg" id="msg" role="status"></div></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./supabase-config.js"></script><script>
+</style></head><body><header class="shell top"><div class="brand"><span class="mark">N</span>NEXORA</div><button class="btn ghost" id="logout">Déconnexion</button></header><main class="shell"><div class="eyebrow">ESPACE COMMERÇANT</div><h1 id="welcome">Votre tableau de bord</h1><p class="muted">Gérez votre commerce et votre programme de fidélité depuis un seul endroit.</p><section class="grid"><div class="panel"><div class="metric" id="shopCount">—</div><div class="metric-label">Mon commerce</div></div><div class="panel"><div class="metric" id="customerCount">0</div><div class="metric-label">Clients inscrits</div></div><div class="panel"><div class="metric" id="pointsCount">0</div><div class="metric-label">Points en circulation</div></div></section><section class="panel"><div class="eyebrow">CONFIGURATION</div><h2>Mon commerce</h2><div id="shopList" class="muted">Chargement…</div><p class="muted" style="font-size:12px">Votre espace de gestion sécurisé.</p></section>
+<section class="panel" style="margin-top:18px"><div class="eyebrow">FIDÉLITÉ CLIENT</div><h2>Ajouter un client</h2>
+<form id="customerForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+<input id="customerName" required maxlength="100" placeholder="Nom complet du client" aria-label="Nom complet du client">
+<input id="customerPhone" maxlength="30" placeholder="Téléphone (facultatif)" aria-label="Téléphone">
+<button class="btn" id="addCustomer" type="submit">Créer sa carte QR</button></form><div class="msg" id="formMsg" role="status"></div></section>
+<section class="panel" style="margin-top:18px"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><div class="eyebrow">VOTRE FICHIER CLIENTS</div><h2>Clients & cartes</h2></div><input id="customerSearch" placeholder="Rechercher un client…" aria-label="Rechercher un client" style="margin:0"></div><div id="customerList" class="muted" style="margin-top:12px">Chargement des clients…</div></section>
+<div id="qrModal" style="display:none;position:fixed;inset:0;background:#000b;z-index:20;place-items:center;padding:20px"><div class="panel" style="width:min(100%,380px);text-align:center;position:relative"><button type="button" id="closeQr" class="btn ghost" style="position:absolute;right:12px;top:12px">Fermer</button><div class="eyebrow" style="margin-top:35px">CARTE DE FIDÉLITÉ NEXORA</div><h2 id="qrCustomerName">Client</h2><div id="qrCode" style="background:white;padding:14px;border-radius:12px;display:inline-block;margin:12px auto"></div><div id="qrCardNumber" style="font-weight:800;letter-spacing:2px"></div><p class="muted" style="font-size:12px">Présentez ce QR code en boutique pour identifier la carte.</p></div></div>
+<div class="msg" id="msg" role="status"></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./supabase-config.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+let nexoraShopId=null, nexoraCustomers=[];
+const el=id=>document.getElementById(id);
+const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say=(id,msg)=>{el(id).textContent=msg||''};
+function showQr(name,number){
+ el('qrCode').innerHTML='';el('qrCustomerName').textContent=name;el('qrCardNumber').textContent=number;el('qrModal').style.display='grid';
+ if(window.QRCode){new QRCode(el('qrCode'),{text:'NEXORA-CARD:'+number,width:220,height:220,colorDark:'#10110f',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});}
+ else{el('qrCode').textContent='QR code indisponible. Vérifiez la connexion internet.';}
+}
+function renderCustomers(){
+ const term=el('customerSearch').value.trim().toLowerCase();
+ const rows=nexoraCustomers.filter(c=>(c.full_name+' '+(c.phone||'')).toLowerCase().includes(term));
+ if(!rows.length){el('customerList').innerHTML='<div class="empty">Aucun client pour le moment. Ajoutez votre premier client ci-dessus.</div>';return;}
+ el('customerList').innerHTML=rows.map(c=>{const card=(c.loyalty_cards||[])[0];return '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid #2a312c"><div><strong>'+safe(c.full_name)+'</strong><div class="muted" style="font-size:12px">'+safe(c.phone||'Sans téléphone')+' · '+safe(card?.card_number||'Carte non disponible')+'</div><div style="font-size:12px;color:#c5f36b;margin-top:4px">'+(card?.points??0)+' points</div></div><button class="btn ghost qrBtn" data-name="'+safe(c.full_name)+'" data-number="'+safe(card?.card_number||'')+'" '+(!card?'disabled':'')+'>Afficher QR</button></div>';}).join('');
+ el('customerList').querySelectorAll('.qrBtn').forEach(btn=>btn.addEventListener('click',()=>showQr(btn.dataset.name,btn.dataset.number)));
+}
+async function loadCustomers(){
+ const {data,error}=await window.nexoraSupabase.from('customers').select('id,full_name,phone,created_at,loyalty_cards(id,card_number,points)').eq('shop_id',nexoraShopId).order('created_at',{ascending:false});
+ if(error){say('formMsg','Erreur de chargement des clients : '+error.message);el('customerList').textContent='Impossible de charger les clients.';return;}
+ nexoraCustomers=data||[];el('customerCount').textContent=String(nexoraCustomers.length);
+ el('pointsCount').textContent=String(nexoraCustomers.reduce((sum,c)=>sum+(c.loyalty_cards||[]).reduce((a,card)=>a+(Number(card.points)||0),0),0));renderCustomers();
+}
 (async()=>{
-  const sb=window.nexoraSupabase;
-  const msg=document.getElementById('msg');
-  const list=document.getElementById('shopList');
-  const count=document.getElementById('shopCount');
-  const showError=(label,error)=>{msg.textContent=label+(error?.message?': '+error.message:'');list.textContent=label;};
-  try {
-    if(!sb){showError('Service indisponible. Vérifiez supabase-config.js.');return;}
-    const {data:{user},error:authError}=await sb.auth.getUser();
-    if(authError||!user){location.href='./auth.html';return;}
-    document.getElementById('welcome').textContent='Bonjour, '+(user.email||'commerçant');
-
-    let {data:shops,error:shopError}=await sb.from('shops').select('id,name,slug,created_at').order('created_at',{ascending:true});
-    if(shopError){showError('Impossible de charger votre commerce',shopError);return;}
-
-    if((!shops||shops.length===0)&&user.user_metadata?.shop_name){
-      const name=String(user.user_metadata.shop_name).trim();
-      if(name){
-        const base=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)||'commerce';
-        const slug=base+'-'+Math.random().toString(36).slice(2,7);
-        const {error:createError}=await sb.from('shops').insert({owner_user_id:user.id,name,slug});
-        if(createError){showError('Création du commerce impossible',createError);return;}
-        ({data:shops,error:shopError}=await sb.from('shops').select('id,name,slug,created_at').order('created_at',{ascending:true}));
-        if(shopError){showError('Commerce créé, mais rechargement impossible',shopError);return;}
-      }
-    }
-
-    count.textContent=String(shops?.length||0);
-    if(shops?.length){
-      list.innerHTML=shops.map(s=>'<div style="padding:13px 0;border-bottom:1px solid #2a312c"><strong>'+escapeHtml(s.name)+'</strong><div class="muted" style="font-size:12px">Identifiant : '+escapeHtml(s.slug)+'</div></div>').join('');
-      msg.textContent='Votre espace commerçant est prêt.';
-    } else {
-      list.textContent='Aucun commerce associé à ce compte. Déconnectez-vous puis reconnectez-vous. Si le problème continue, vérifiez le nom du commerce choisi lors de l’inscription.';
-      msg.textContent='Votre compte est connecté, mais aucun commerce n’est encore associé.';
-    }
-  } catch(e) {
-    showError('Erreur inattendue',e);
+ const sb=window.nexoraSupabase,msg=el('msg'),list=el('shopList');
+ const showError=(label,error)=>{msg.textContent=label+(error?.message?': '+error.message:'');list.textContent=label;};
+ try{
+  if(!sb){showError('Service indisponible. Vérifiez supabase-config.js.');return;}
+  const {data:{user},error:authError}=await sb.auth.getUser();if(authError||!user){location.href='./auth.html';return;}
+  el('welcome').textContent='Bonjour, '+(user.email||'commerçant');
+  let {data:shops,error:shopError}=await sb.from('shops').select('id,name,slug,created_at').order('created_at',{ascending:true});
+  if(shopError){showError('Impossible de charger votre commerce',shopError);return;}
+  if((!shops||!shops.length)&&user.user_metadata?.shop_name){
+   const name=String(user.user_metadata.shop_name).trim();
+   if(name){const base=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)||'commerce';const slug=base+'-'+Math.random().toString(36).slice(2,7);
+    const {error:createError}=await sb.from('shops').insert({owner_user_id:user.id,name,slug});if(createError){showError('Création du commerce impossible',createError);return;}
+    ({data:shops,error:shopError}=await sb.from('shops').select('id,name,slug,created_at').order('created_at',{ascending:true}));if(shopError){showError('Commerce créé, mais rechargement impossible',shopError);return;}
+   }
   }
+  el('shopCount').textContent=String(shops?.length||0);if(!shops?.length){list.textContent='Aucun commerce associé à ce compte.';msg.textContent='Aucun commerce associé.';return;}
+  const shop=shops[0];nexoraShopId=shop.id;list.innerHTML='<div style="padding:13px 0"><strong>'+safe(shop.name)+'</strong><div class="muted" style="font-size:12px">Identifiant : '+safe(shop.slug)+'</div></div>';
+  await loadCustomers();msg.textContent='Votre espace commerçant est prêt.';
+ }catch(e){showError('Erreur inattendue',e);}
 })();
-function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-document.getElementById('logout').onclick=async()=>{await window.nexoraSupabase.auth.signOut();location.href='./auth.html'};
+el('customerForm').addEventListener('submit',async ev=>{
+ ev.preventDefault();const name=el('customerName').value.trim(),phone=el('customerPhone').value.trim();
+ if(!nexoraShopId){say('formMsg','Votre commerce n’est pas chargé. Rechargez la page.');return;}if(!name){say('formMsg','Le nom du client est obligatoire.');return;}
+ const btn=el('addCustomer');btn.disabled=true;btn.textContent='Création…';say('formMsg','');
+ const number='NX-'+crypto.randomUUID().replace(/-/g,'').slice(0,12).toUpperCase();
+ const {data,error}=await window.nexoraSupabase.rpc('create_customer_with_card',{p_shop_id:nexoraShopId,p_full_name:name,p_phone:phone,p_card_number:number});
+ btn.disabled=false;btn.textContent='Créer sa carte QR';if(error){say('formMsg','Impossible de créer le client : '+error.message);return;}
+ el('customerForm').reset();await loadCustomers();showQr(name,number);say('formMsg','Client ajouté et carte QR créée avec succès.');
+});
+el('customerSearch').addEventListener('input',renderCustomers);
+el('closeQr').addEventListener('click',()=>el('qrModal').style.display='none');
+el('qrModal').addEventListener('click',ev=>{if(ev.target===el('qrModal'))el('qrModal').style.display='none';});
+el('logout').onclick=async()=>{await window.nexoraSupabase.auth.signOut();location.href='./auth.html'};
 </script></body></html>
