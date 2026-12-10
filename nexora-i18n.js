@@ -1,7 +1,7 @@
 (function(){
 const dict={
 "LA PLATEFORME DE FIDÉLITÉ DIGITALE":"منصة الوفاء الرقمية",
-"Transformez vos clients en ":"حوّل كليانك لـ ",
+"Transformez vos clients en":"حوّل كليانك لـ",
 "habitués.":"كليان كيرجعو عندك.",
 "Créez des cartes de fidélité digitales, récompensez vos clients et pilotez votre commerce depuis un espace simple. NEXORA rassemble vos cartes, vos points et vos statistiques au même endroit.":"صايب كروت الوفاء الرقمية، كافئ الكليان ديالك وسير المحل ديالك من بلاصة وحدة. NEXORA كتجمع ليك الكروت والنقاط والإحصائيات.",
 "Créer mon espace gratuitement ↗":"صايب الحساب ديالي فابور ↗",
@@ -202,11 +202,11 @@ function apply(next){
  if(s!==trim)n.nodeValue=lead+s+trail;
  }
  const attrs=['placeholder','aria-label','title'];document.querySelectorAll('input,button,a,summary').forEach(el=>attrs.forEach(attr=>{const v=el.getAttribute(attr);if(!v)return;let out=v;if(lang==='darija'){for(const [fr,dj] of Object.entries(dict))out=out.split(fr).join(dj)}else{for(const [fr,dj] of Object.entries(dict).sort((a,b)=>b[1].length-a[1].length))out=out.split(dj).join(fr)}if(out!==v)el.setAttribute(attr,out)}));
- let btn=document.getElementById('nexoraLang');if(btn)btn.textContent=lang==='fr'?'دارجة':'FR';
+ let btn=document.getElementById('nexoraLang');if(btn){const label=lang==='fr'?'دارجة':'FR';if(btn.textContent!==label)btn.textContent=label;}
  try{localStorage.setItem('nexora-language',lang)}catch(e){}
 }
 function init(){
- const host=document.querySelector('header .nav-actions')||document.querySelector('header .headright')||document.querySelector('header .top')||document.querySelector('.card .brand')?.parentElement||document.querySelector('main.card');
+ const host=document.querySelector('header .nav-actions')||document.querySelector('header .headright')||document.querySelector('header.top')||document.querySelector('.card .brand')?.parentElement||document.querySelector('main.card');
  if(!document.getElementById('nexoraLang')&&host){const b=document.createElement('button');b.id='nexoraLang';b.type='button';b.className='nexora-lang';b.textContent='دارجة';b.addEventListener('click',()=>apply(lang==='fr'?'darija':'fr'));host.appendChild(b)}
  let saved='fr';try{saved=localStorage.getItem('nexora-language')||'fr'}catch(e){}apply(saved);
  const observer=new MutationObserver(()=>{if(!document.body.dataset.translating){document.body.dataset.translating='1';apply(lang);delete document.body.dataset.translating}});
