@@ -1,6 +1,18 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10110f"><title>Dashboard — NEXORA</title><style>
-:root{--bg:#0c0e0d;--panel:#151816;--line:#2a312c;--text:#f4f6f2;--muted:#9ba69e;--lime:#c5f36b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}.shell{max-width:1100px;margin:auto;padding:0 24px}.top{height:76px;border-bottom:1px solid #222923;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:900;letter-spacing:3px}.mark{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--lime);color:#111;margin-right:9px}.btn{border:0;border-radius:9px;padding:11px 16px;background:var(--lime);color:#111;font-weight:800;cursor:pointer}.ghost{background:#202720;color:#e9f2e7;border:1px solid #354036}.muted{color:var(--muted)}main{padding:48px 0}.eyebrow{color:var(--lime);font-size:11px;font-weight:800;letter-spacing:2px}h1{font-size:36px;letter-spacing:-1.5px;margin:8px 0}h2{font-size:19px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:26px 0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px}.metric{font-size:28px;font-weight:850}.metric-label{font-size:12px;color:var(--muted)}input{padding:12px;border-radius:9px;background:#0e120f;border:1px solid #354036;color:white;width:min(100%,380px);margin:8px 8px 8px 0}.msg{color:#d9f5b7;font-size:13px;margin-top:12px}.empty{padding:35px;text-align:center;color:var(--muted)}@media(max-width:700px){.grid{grid-template-columns:1fr}h1{font-size:29px}.shell{padding:0 17px}}
+:root{--bg:#0c0e0d;--panel:#151816;--line:#2a312c;--text:#f4f6f2;--muted:#9ba69e;--lime:#c5f36b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}.shell{max-width:1100px;margin:auto;padding:0 24px}.top{height:76px;border-bottom:1px solid #222923;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:900;letter-spacing:3px}.mark{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--lime);color:#111;margin-right:9px}.btn{border:0;border-radius:9px;padding:11px 16px;background:var(--lime);color:#111;font-weight:800;cursor:pointer}.ghost{background:#202720;color:#e9f2e7;border:1px solid #354036}.muted{color:var(--muted)}main{padding:48px 0}.eyebrow{color:var(--lime);font-size:11px;font-weight:800;letter-spacing:2px}h1{font-size:36px;letter-spacing:-1.5px;margin:8px 0}h2{font-size:19px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:26px 0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px}.metric{font-size:28px;font-weight:850}.metric-label{font-size:12px;color:var(--muted)}input{padding:12px;border-radius:9px;background:#0e120f;border:1px solid #354036;color:white;width:min(100%,380px);margin:8px 8px 8px 0}.msg{color:#d9f5b7;font-size:13px;margin-top:12px}.empty{padding:35px;text-align:center;color:var(--muted)}
+.point-actions,.reward-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.action-label{font-size:10px;letter-spacing:1.5px;color:var(--muted);font-weight:800;margin:12px 0 5px}
+.choice{border:1px solid #354238;border-radius:12px;padding:10px 15px;background:linear-gradient(145deg,#202a23,#141a16);color:#eaf4e8;font-weight:850;cursor:pointer;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease,background .22s ease}
+.choice:hover{transform:translateY(-4px) scale(1.035);border-color:var(--lime);box-shadow:0 9px 24px #0008,0 0 0 1px #c5f36622;background:linear-gradient(145deg,#34472e,#1a241c)}
+.choice:active{transform:translateY(-1px) scale(.98)}
+.choice:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.choice.points{min-width:65px;color:#c5f36b}
+.choice.reward{font-weight:750}
+.customer-row{padding:18px 0;border-bottom:1px solid #2a312c}
+.customer-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.balance{font-size:13px;color:#c5f36b;font-weight:800}
+@media(max-width:700px){.customer-actions{width:100%}.choice{flex:1}}@media(max-width:700px){.grid{grid-template-columns:1fr}h1{font-size:29px}.shell{padding:0 17px}}
 </style></head><body><header class="shell top"><div class="brand"><span class="mark">N</span>NEXORA</div><button class="btn ghost" id="logout">Déconnexion</button></header><main class="shell"><div class="eyebrow">ESPACE COMMERÇANT</div><h1 id="welcome">Votre tableau de bord</h1><p class="muted">Gérez votre commerce et votre programme de fidélité depuis un seul endroit.</p><section class="grid"><div class="panel"><div class="metric" id="shopCount">—</div><div class="metric-label">Mon commerce</div></div><div class="panel"><div class="metric" id="customerCount">0</div><div class="metric-label">Clients inscrits</div></div><div class="panel"><div class="metric" id="pointsCount">0</div><div class="metric-label">Points en circulation</div></div></section><section class="panel"><div class="eyebrow">CONFIGURATION</div><h2>Mon commerce</h2><div id="shopList" class="muted">Chargement…</div><p class="muted" style="font-size:12px">Votre espace de gestion sécurisé.</p></section>
 <section class="panel" style="margin-top:18px"><div class="eyebrow">FIDÉLITÉ CLIENT</div><h2>Ajouter un client</h2>
 <form id="customerForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
@@ -8,7 +20,7 @@
 <input id="customerPhone" maxlength="30" placeholder="Téléphone (facultatif)" aria-label="Téléphone">
 <button class="btn" id="addCustomer" type="submit">Créer sa carte QR</button></form><div class="msg" id="formMsg" role="status"></div></section>
 <section class="panel" style="margin-top:18px"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><div class="eyebrow">VOTRE FICHIER CLIENTS</div><h2>Clients & cartes</h2></div><input id="customerSearch" placeholder="Rechercher un client…" aria-label="Rechercher un client" style="margin:0"></div><div id="customerList" class="muted" style="margin-top:12px">Chargement des clients…</div></section>
-<section class="panel" style="margin-top:18px"><div class="eyebrow">PROGRAMME DE FIDÉLITÉ</div><h2>Récompenses</h2><form id="rewardForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="rewardTitle" required maxlength="100" placeholder="Ex. Café offert"><input id="rewardCost" required type="number" min="1" max="100000" step="1" placeholder="Points nécessaires" style="width:190px"><button class="btn" id="saveReward" type="submit">Ajouter la récompense</button></form><div class="msg" id="rewardMsg" role="status"></div><div id="rewardList" class="muted" style="margin-top:12px">Chargement des récompenses…</div></section><div id="qrModal" style="display:none;position:fixed;inset:0;background:#000b;z-index:20;place-items:center;padding:20px"><div class="panel" style="width:min(100%,380px);text-align:center;position:relative"><button type="button" id="closeQr" class="btn ghost" style="position:absolute;right:12px;top:12px">Fermer</button><div class="eyebrow" style="margin-top:35px">CARTE DE FIDÉLITÉ NEXORA</div><h2 id="qrCustomerName">Client</h2><div id="qrCode" style="background:white;padding:14px;border-radius:12px;display:inline-block;margin:12px auto"></div><div id="qrCardNumber" style="font-weight:800;letter-spacing:2px"></div><p class="muted" style="font-size:12px">Présentez ce QR code en boutique pour identifier la carte.</p></div></div>
+<section class="panel" style="margin-top:18px"><div class="eyebrow">RÉCOMPENSES PRÉDÉFINIES</div><h2>Catalogue des récompenses</h2><p class="muted" style="font-size:13px;margin-top:-5px">Les récompenses sont prêtes à être offertes depuis la fiche de chaque client.</p><div id="rewardList" class="reward-actions"><span class="muted">Café offert · 50 points　 Boisson offerte · 45 points　 Sandwich offert · 100 points</span></div></section><div id="qrModal" style="display:none;position:fixed;inset:0;background:#000b;z-index:20;place-items:center;padding:20px"><div class="panel" style="width:min(100%,380px);text-align:center;position:relative"><button type="button" id="closeQr" class="btn ghost" style="position:absolute;right:12px;top:12px">Fermer</button><div class="eyebrow" style="margin-top:35px">CARTE DE FIDÉLITÉ NEXORA</div><h2 id="qrCustomerName">Client</h2><div id="qrCode" style="background:white;padding:14px;border-radius:12px;display:inline-block;margin:12px auto"></div><div id="qrCardNumber" style="font-weight:800;letter-spacing:2px"></div><p class="muted" style="font-size:12px">Présentez ce QR code en boutique pour identifier la carte.</p></div></div>
 <div class="msg" id="msg" role="status"></div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./supabase-config.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -22,59 +34,52 @@ function showQr(name,number){
  else{el('qrCode').textContent='QR code indisponible. Vérifiez la connexion internet.';}
 }
 
-function renderRewards(){
- const host=el('rewardList');
- if(!nexoraRewards.length){host.innerHTML='<div class="empty">Aucune récompense. Créez votre première offre.</div>';return;}
- host.innerHTML=nexoraRewards.map(r=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #2a312c"><div><strong>'+safe(r.title)+'</strong><div class="muted" style="font-size:12px">'+r.points_cost+' points · '+(r.active?'Active':'Désactivée')+'</div></div><div style="display:flex;gap:7px"><button class="btn ghost rewardToggle" data-id="'+r.id+'" data-active="'+r.active+'">'+(r.active?'Désactiver':'Activer')+'</button><button class="btn ghost rewardDelete" data-id="'+r.id+'">Supprimer</button></div></div>').join('');
- host.querySelectorAll('.rewardToggle').forEach(b=>b.addEventListener('click',()=>toggleReward(b.dataset.id,b.dataset.active==='true')));
- host.querySelectorAll('.rewardDelete').forEach(b=>b.addEventListener('click',()=>deleteReward(b.dataset.id)));
-}
 async function loadRewards(){
- const {data,error}=await window.nexoraSupabase.from('rewards').select('id,title,points_cost,active,created_at').eq('shop_id',nexoraShopId).order('created_at',{ascending:false});
+ const defaults=[{title:'Café offert',points_cost:50},{title:'Boisson offerte',points_cost:45},{title:'Sandwich offert',points_cost:100}];
+ const {data,error}=await window.nexoraSupabase.from('rewards').select('id,title,points_cost,active').eq('shop_id',nexoraShopId);
  if(error){say('rewardMsg','Erreur de chargement : '+error.message);return;}
- nexoraRewards=data||[];renderRewards();
+ nexoraRewards=data||[];
+ for(const item of defaults){
+  const existing=nexoraRewards.find(r=>r.title.toLowerCase()===item.title.toLowerCase());
+  if(existing){
+   if(Number(existing.points_cost)!==item.points_cost||!existing.active){
+    const {error:updateError}=await window.nexoraSupabase.from('rewards').update({points_cost:item.points_cost,active:true}).eq('id',existing.id).eq('shop_id',nexoraShopId);
+    if(updateError){say('rewardMsg','Mise à jour impossible : '+updateError.message);return;}
+   }
+  }else{
+   const {error:insertError}=await window.nexoraSupabase.from('rewards').insert({shop_id:nexoraShopId,title:item.title,points_cost:item.points_cost,active:true});
+   if(insertError){say('rewardMsg','Création impossible : '+insertError.message);return;}
+  }
+ }
+ const refreshed=await window.nexoraSupabase.from('rewards').select('id,title,points_cost,active').eq('shop_id',nexoraShopId);
+ if(refreshed.error){say('rewardMsg','Erreur : '+refreshed.error.message);return;}
+ nexoraRewards=refreshed.data||[];
 }
-async function toggleReward(id,active){
- const {error}=await window.nexoraSupabase.from('rewards').update({active:!active}).eq('id',id).eq('shop_id',nexoraShopId);
- if(error){say('rewardMsg','Modification impossible : '+error.message);return;}
- await loadRewards();say('rewardMsg','Statut de la récompense mis à jour.');
-}
-async function deleteReward(id){
- if(!confirm('Supprimer définitivement cette récompense ?'))return;
- const {error}=await window.nexoraSupabase.from('rewards').delete().eq('id',id).eq('shop_id',nexoraShopId);
- if(error){say('rewardMsg','Suppression impossible : '+error.message);return;}
- await loadRewards();say('rewardMsg','Récompense supprimée.');
-}
-async function giveReward(cardId){
- const active=nexoraRewards.filter(r=>r.active);
- if(!active.length){say('formMsg','Créez d’abord une récompense active.');return;}
- const choices=active.map((r,i)=>(i+1)+'. '+r.title+' — '+r.points_cost+' points').join('\\n');
- const choice=prompt('Choisissez la récompense à offrir :\\n'+choices+'\\n\\nEntrez son numéro :');
- if(choice===null)return;
- const reward=active[Number(choice)-1];
- if(!reward){say('formMsg','Numéro de récompense invalide.');return;}
+async function giveReward(cardId,rewardId){
+ const reward=nexoraRewards.find(r=>r.id===rewardId&&r.active);
+ if(!reward)return;
  const {data,error}=await window.nexoraSupabase.rpc('redeem_loyalty_reward',{p_shop_id:nexoraShopId,p_card_id:cardId,p_reward_id:reward.id});
- if(error){say('formMsg','Échange refusé : '+error.message);return;}
- await loadCustomers();say('formMsg','Récompense « '+reward.title+' » échangée. Nouveau solde : '+data+' points.');
+ if(error){say('formMsg',error.message.toLowerCase().includes('insufficient')?'Points insuffisants pour cette récompense.':'Échange refusé : '+error.message);return;}
+ await loadCustomers();say('formMsg',reward.title+' offert(e) ! Nouveau solde : '+data+' points.');
 }
 function renderCustomers(){
  const term=el('customerSearch').value.trim().toLowerCase();
  const rows=nexoraCustomers.filter(c=>(c.full_name+' '+(c.phone||'')).toLowerCase().includes(term));
  if(!rows.length){el('customerList').innerHTML='<div class="empty">Aucun client pour le moment. Ajoutez votre premier client ci-dessus.</div>';return;}
- el('customerList').innerHTML=rows.map(c=>{const card=(c.loyalty_cards||[])[0];return '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid #2a312c"><div><strong>'+safe(c.full_name)+'</strong><div class="muted" style="font-size:12px">'+safe(c.phone||'Sans téléphone')+' · '+safe(card?.card_number||'Carte non disponible')+'</div><div style="font-size:12px;color:#c5f36b;margin-top:4px">'+(card?.points??0)+' points</div></div><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn ghost qrBtn" data-name="'+safe(c.full_name)+'" data-number="'+safe(card?.card_number||'')+'" '+(!card?'disabled':'')+'>Afficher QR</button><button class="btn earnBtn" data-card="'+safe(card?.id||'')+'" '+(!card?'disabled':'')+'>+ Points</button><button class="btn ghost redeemBtn" data-card="'+safe(card?.id||'')+'" '+(!card?'disabled':'')+'>Utiliser</button><button class="btn rewardBtn" data-card="'+safe(card?.id||'')+'" '+(!card?'disabled':'')+'>Récompense</button></div></div>';}).join('');
- el('customerList').querySelectorAll('.qrBtn').forEach(btn=>btn.addEventListener('click',()=>showQr(btn.dataset.name,btn.dataset.number)));
- el('customerList').querySelectorAll('.earnBtn').forEach(btn=>btn.addEventListener('click',()=>changePoints(btn.dataset.card,'earn')));
- el('customerList').querySelectorAll('.redeemBtn').forEach(btn=>btn.addEventListener('click',()=>changePoints(btn.dataset.card,'redeem')));
- el('customerList').querySelectorAll('.rewardBtn').forEach(btn=>btn.addEventListener('click',()=>giveReward(btn.dataset.card)));
+ el('customerList').innerHTML=rows.map(c=>{
+  const card=(c.loyalty_cards||[])[0],id=safe(card?.id||''),balance=Number(card?.points)||0;
+  const rewardButtons=nexoraRewards.filter(r=>r.active).map(r=>'<button class="choice reward rewardBtn" data-card="'+id+'" data-reward="'+safe(r.id)+'" '+(balance<Number(r.points_cost)?'disabled':'')+'>'+safe(r.title)+' · '+r.points_cost+' pts</button>').join('');
+  return '<div class="customer-row"><div class="customer-head"><div><strong>'+safe(c.full_name)+'</strong><div class="muted" style="font-size:12px">'+safe(c.phone||'Sans téléphone')+' · '+safe(card?.card_number||'Carte non disponible')+'</div><div class="balance">Solde : '+balance+' points</div></div><button class="btn ghost qrBtn" data-name="'+safe(c.full_name)+'" data-number="'+safe(card?.card_number||'')+'" '+(!card?'disabled':'')+'>Afficher QR</button></div><div class="action-label">AJOUTER DES POINTS</div><div class="point-actions"><button class="choice points earnBtn" data-card="'+id+'" data-points="5" '+(!card?'disabled':'')+'>+5</button><button class="choice points earnBtn" data-card="'+id+'" data-points="10" '+(!card?'disabled':'')+'>+10</button><button class="choice points earnBtn" data-card="'+id+'" data-points="20" '+(!card?'disabled':'')+'>+20</button></div><div class="action-label">OFFRIR UNE RÉCOMPENSE</div><div class="reward-actions">'+(rewardButtons||'<span class="muted">Aucune récompense disponible.</span>')+'</div><div class="action-label">RETIRER DES POINTS</div><div class="point-actions"><button class="choice redeemBtn" data-card="'+id+'" data-points="5" '+(!card||balance<5?'disabled':'')+'>−5</button><button class="choice redeemBtn" data-card="'+id+'" data-points="10" '+(!card||balance<10?'disabled':'')+'>−10</button><button class="choice redeemBtn" data-card="'+id+'" data-points="20" '+(!card||balance<20?'disabled':'')+'>−20</button></div></div>';
+ }).join('');
+ el('customerList').querySelectorAll('.qrBtn').forEach(b=>b.addEventListener('click',()=>showQr(b.dataset.name,b.dataset.number)));
+ el('customerList').querySelectorAll('.earnBtn').forEach(b=>b.addEventListener('click',()=>changePoints(b.dataset.card,'earn',Number(b.dataset.points))));
+ el('customerList').querySelectorAll('.redeemBtn').forEach(b=>b.addEventListener('click',()=>changePoints(b.dataset.card,'redeem',Number(b.dataset.points))));
+ el('customerList').querySelectorAll('.rewardBtn').forEach(b=>b.addEventListener('click',()=>giveReward(b.dataset.card,b.dataset.reward)));
 }
-async function changePoints(cardId,type){
- const raw=prompt(type==='earn'?'Combien de points ajouter ?':'Combien de points utiliser ?');
- if(raw===null)return;const points=Number(raw);
- if(!Number.isInteger(points)||points<=0){say('formMsg','Saisissez un nombre entier de points supérieur à zéro.');return;}
- const note=prompt('Note (facultatif) :')||'';
- const {data,error}=await window.nexoraSupabase.rpc('apply_loyalty_points',{p_shop_id:nexoraShopId,p_card_id:cardId,p_points:points,p_transaction_type:type,p_note:note});
- if(error){say('formMsg','Opération refusée : '+error.message);return;}
- await loadCustomers();say('formMsg',(type==='earn'?'Points ajoutés.':'Points utilisés.')+' Nouveau solde : '+data);
+async function changePoints(cardId,type,points){
+ const {data,error}=await window.nexoraSupabase.rpc('apply_loyalty_points',{p_shop_id:nexoraShopId,p_card_id:cardId,p_points:points,p_transaction_type:type,p_note:type==='earn'?'Points ajoutés via bouton rapide':'Points retirés via bouton rapide'});
+ if(error){say('formMsg',error.message.toLowerCase().includes('insufficient')?'Solde insuffisant.':'Opération refusée : '+error.message);return;}
+ await loadCustomers();say('formMsg',(type==='earn'?'+':'−')+points+' points. Nouveau solde : '+data+' points.');
 }
 async function loadCustomers(){
  const {data,error}=await window.nexoraSupabase.from('customers').select('id,full_name,phone,created_at,loyalty_cards(id,card_number,points)').eq('shop_id',nexoraShopId).order('created_at',{ascending:false});
@@ -113,7 +118,8 @@ el('customerForm').addEventListener('submit',async ev=>{
  el('customerForm').reset();await loadCustomers();showQr(name,number);say('formMsg','Client ajouté et carte QR créée avec succès.');
 });
 
-el('rewardForm').addEventListener('submit',async ev=>{
+/* Le catalogue de récompenses est prédéfini et géré automatiquement. */
+/* el('rewardForm').addEventListener('submit',async ev=>{
  ev.preventDefault();const title=el('rewardTitle').value.trim(),cost=Number(el('rewardCost').value);
  if(!nexoraShopId){say('rewardMsg','Votre commerce n’est pas chargé.');return;}
  if(!title||!Number.isInteger(cost)||cost<1||cost>100000){say('rewardMsg','Saisissez un nom et un coût valide (1 à 100000 points).');return;}
@@ -122,7 +128,7 @@ el('rewardForm').addEventListener('submit',async ev=>{
  btn.disabled=false;btn.textContent='Ajouter la récompense';
  if(error){say('rewardMsg','Ajout impossible : '+error.message);return;}
  el('rewardForm').reset();await loadRewards();say('rewardMsg','Récompense ajoutée avec succès.');
-});
+}); */
 el('customerSearch').addEventListener('input',renderCustomers);
 el('closeQr').addEventListener('click',()=>el('qrModal').style.display='none');
 el('qrModal').addEventListener('click',ev=>{if(ev.target===el('qrModal'))el('qrModal').style.display='none';});
