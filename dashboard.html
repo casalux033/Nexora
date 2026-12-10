@@ -40,7 +40,7 @@ async function loadRewards(){
  if(error){say('rewardMsg','Erreur de chargement : '+error.message);return;}
  nexoraRewards=data||[];
  for(const item of defaults){
-  const norm=s=>String(s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
+  const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const existing=nexoraRewards.find(r=>norm(r.title)===norm(item.title));
   if(existing){
    if(Number(existing.points_cost)!==item.points_cost||!existing.active||existing.title!==item.title){
@@ -69,7 +69,7 @@ function renderCustomers(){
  if(!rows.length){el('customerList').innerHTML='<div class="empty">Aucun client pour le moment. Ajoutez votre premier client ci-dessus.</div>';return;}
  el('customerList').innerHTML=rows.map(c=>{
   const card=(c.loyalty_cards||[])[0],id=safe(card?.id||''),balance=Number(card?.points)||0;
-  const rewardButtons=nexoraRewards.filter(r=>r.active&&['cafe offert','boisson offerte','sandwich offert'].includes(r.title.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase())).map(r=>'<button class="choice reward rewardBtn" data-card="'+id+'" data-reward="'+safe(r.id)+'" '+(balance<Number(r.points_cost)?'disabled':'')+'>'+safe(r.title)+' · '+r.points_cost+' pts</button>').join('');
+  const rewardButtons=nexoraRewards.filter(r=>r.active&&['cafe offert','boisson offerte','sandwich offert'].includes(r.title.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase())).map(r=>'<button class="choice reward rewardBtn" data-card="'+id+'" data-reward="'+safe(r.id)+'" '+(balance<Number(r.points_cost)?'disabled':'')+'>'+safe(r.title)+' · '+r.points_cost+' pts</button>').join('');
   return '<div class="customer-row"><div class="customer-head"><div><strong>'+safe(c.full_name)+'</strong><div class="muted" style="font-size:12px">'+safe(c.phone||'Sans téléphone')+' · '+safe(card?.card_number||'Carte non disponible')+'</div><div class="balance">Solde : '+balance+' points</div></div><button class="btn ghost qrBtn" data-name="'+safe(c.full_name)+'" data-number="'+safe(card?.card_number||'')+'" '+(!card?'disabled':'')+'>Afficher QR</button></div><div class="action-label">AJOUTER DES POINTS</div><div class="point-actions"><button class="choice points earnBtn" data-card="'+id+'" data-points="5" '+(!card?'disabled':'')+'>+5</button><button class="choice points earnBtn" data-card="'+id+'" data-points="10" '+(!card?'disabled':'')+'>+10</button><button class="choice points earnBtn" data-card="'+id+'" data-points="20" '+(!card?'disabled':'')+'>+20</button></div><div class="action-label">OFFRIR UNE RÉCOMPENSE</div><div class="reward-actions">'+(rewardButtons||'<span class="muted">Aucune récompense disponible.</span>')+'</div><div class="action-label">RETIRER DES POINTS</div><div class="point-actions"><button class="choice redeemBtn" data-card="'+id+'" data-points="5" '+(!card||balance<5?'disabled':'')+'>−5</button><button class="choice redeemBtn" data-card="'+id+'" data-points="10" '+(!card||balance<10?'disabled':'')+'>−10</button><button class="choice redeemBtn" data-card="'+id+'" data-points="20" '+(!card||balance<20?'disabled':'')+'>−20</button></div></div>';
  }).join('');
  el('customerList').querySelectorAll('.qrBtn').forEach(b=>b.addEventListener('click',()=>showQr(b.dataset.name,b.dataset.number)));
