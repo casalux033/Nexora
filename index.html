@@ -35,6 +35,8 @@
 <footer class="shell footer"><span>© 2026 NEXORA. Tous droits réservés.</span><span>Digital loyalty, made simple.</span></footer>
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="dialog"><button class="close" onclick="closeModal()">×</button><div class="eyebrow">Accès anticipé</div><h2>Découvrons votre commerce.</h2><p style="color:#9ba69e;font-size:13px">Cette première version est une maquette de présentation. Le formulaire sera connecté au système de comptes dans une prochaine étape.</p><label for="shop">Nom du commerce</label><input id="shop" placeholder="Ex. Café Atlas"><label for="email">E-mail professionnel</label><input id="email" type="email" placeholder="vous@commerce.com"><button class="btn" style="width:100%" onclick="notify()">Envoyer ma demande</button><small>Aucune donnée n'est envoyée pour le moment.</small></div></div>
 <div class="toast" id="toast">Merci ! Le formulaire sera activé lors de la prochaine étape.</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
 <script>
 function openModal(){document.getElementById('modal').classList.add('open')}
 function closeModal(){document.getElementById('modal').classList.remove('open')}
