@@ -25,8 +25,19 @@ function renderCustomers(){
  const term=el('customerSearch').value.trim().toLowerCase();
  const rows=nexoraCustomers.filter(c=>(c.full_name+' '+(c.phone||'')).toLowerCase().includes(term));
  if(!rows.length){el('customerList').innerHTML='<div class="empty">Aucun client pour le moment. Ajoutez votre premier client ci-dessus.</div>';return;}
- el('customerList').innerHTML=rows.map(c=>{const card=(c.loyalty_cards||[])[0];return '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid #2a312c"><div><strong>'+safe(c.full_name)+'</strong><div class="muted" style="font-size:12px">'+safe(c.phone||'Sans téléphone')+' · '+safe(card?.card_number||'Carte non disponible')+'</div><div style="font-size:12px;color:#c5f36b;margin-top:4px">'+(card?.points??0)+' points</div></div><button class="btn ghost qrBtn" data-name="'+safe(c.full_name)+'" data-number="'+safe(card?.card_number||'')+'" '+(!card?'disabled':'')+'>Afficher QR</button></div>';}).join('');
+ el('customerList').innerHTML=rows.map(c=>{const card=(c.loyalty_cards||[])[0];return '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid #2a312c"><div><strong>'+safe(c.full_name)+'</strong><div class="muted" style="font-size:12px">'+safe(c.phone||'Sans téléphone')+' · '+safe(card?.card_number||'Carte non disponible')+'</div><div style="font-size:12px;color:#c5f36b;margin-top:4px">'+(card?.points??0)+' points</div></div><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn ghost qrBtn" data-name="'+safe(c.full_name)+'" data-number="'+safe(card?.card_number||'')+'" '+(!card?'disabled':'')+'>Afficher QR</button><button class="btn earnBtn" data-card="'+safe(card?.id||'')+'" '+(!card?'disabled':'')+'>+ Points</button><button class="btn ghost redeemBtn" data-card="'+safe(card?.id||'')+'" '+(!card?'disabled':'')+'>Utiliser</button></div></div>';}).join('');
  el('customerList').querySelectorAll('.qrBtn').forEach(btn=>btn.addEventListener('click',()=>showQr(btn.dataset.name,btn.dataset.number)));
+ el('customerList').querySelectorAll('.earnBtn').forEach(btn=>btn.addEventListener('click',()=>changePoints(btn.dataset.card,'earn')));
+ el('customerList').querySelectorAll('.redeemBtn').forEach(btn=>btn.addEventListener('click',()=>changePoints(btn.dataset.card,'redeem')));
+}
+async function changePoints(cardId,type){
+ const raw=prompt(type==='earn'?'Combien de points ajouter ?':'Combien de points utiliser ?');
+ if(raw===null)return;const points=Number(raw);
+ if(!Number.isInteger(points)||points<=0){say('formMsg','Saisissez un nombre entier de points supérieur à zéro.');return;}
+ const note=prompt('Note (facultatif) :')||'';
+ const {data,error}=await window.nexoraSupabase.rpc('apply_loyalty_points',{p_shop_id:nexoraShopId,p_card_id:cardId,p_points:points,p_transaction_type:type,p_note:note});
+ if(error){say('formMsg','Opération refusée : '+error.message);return;}
+ await loadCustomers();say('formMsg',(type==='earn'?'Points ajoutés.':'Points utilisés.')+' Nouveau solde : '+data);
 }
 async function loadCustomers(){
  const {data,error}=await window.nexoraSupabase.from('customers').select('id,full_name,phone,created_at,loyalty_cards(id,card_number,points)').eq('shop_id',nexoraShopId).order('created_at',{ascending:false});
