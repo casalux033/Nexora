@@ -70,7 +70,7 @@ async function init(){
  const sb=window.nexoraSupabase;
  if(!sb){$('status').textContent='Service indisponible. Vérifiez supabase-config.js.';return;}
  const {data:{user},error:authError}=await sb.auth.getUser();
- if(authError||!user){location.href='./auth.html';return;}
+ if(authError||!user){location.href='./admin-login.html';return;}
  $('adminEmail').textContent=user.email||'Administrateur';
  const {data:admin,error:adminError}=await sb.from('platform_admins').select('user_id').eq('user_id',user.id).maybeSingle();
  if(adminError||!admin){$('status').textContent='Accès refusé : ce compte ne possède pas les droits Super Admin.';$('status').style.color='#ffaaa3';$('storeCount').textContent='—';return;}
@@ -94,7 +94,7 @@ async function init(){
  $('status').textContent='Accès Super Admin confirmé · Données actualisées.';
 }
 $('search').addEventListener('input',renderStores);
-$('logout').addEventListener('click',async()=>{await window.nexoraSupabase.auth.signOut();location.href='./auth.html';});
+$('logout').addEventListener('click',async()=>{await window.nexoraSupabase.auth.signOut();location.href='./admin-login.html';});
 init().catch(e=>{$('status').textContent='Erreur inattendue : '+e.message;$('status').style.color='#ffaaa3';});
 </script>
 </body></html>
