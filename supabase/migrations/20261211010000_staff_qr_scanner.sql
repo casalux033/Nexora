@@ -45,14 +45,11 @@ declare
   v_balance integer;
   v_failed integer;
 begin
-  if p_shop_slug is null or length(p_shop_slug) > 160
-     or p_pin is null or p_pin !~ '^[0-9]{4,8}$'
-     or p_card_number is null or length(p_card_number) > 80 then
+  if p_shop_slug is null or length(p_shop_slug) > 160 or p_pin is null or p_pin !~ '^[0-9]{4,8}$' or p_card_number is null or length(p_card_number) > 80 then
     return query select 'invalid_input'::text, 'Informations invalides.'::text, null::text, null::text, null::integer, null::integer;
     return;
   end if;
-  select s.* into v_shop from public.shops s
-  where s.slug = p_shop_slug and s.staff_pin_hash is not null;
+  select s.* into v_shop from public.shops s where s.slug = p_shop_slug and s.staff_pin_hash is not null;
   if not found then
     return query select 'not_configured'::text, 'Scanner non configuré pour ce commerce.'::text, null::text, null::text, null::integer, null::integer;
     return;
@@ -69,26 +66,19 @@ begin
     return;
   end if;
   insert into public.staff_scan_attempts(shop_id, succeeded) values (v_shop.id, true);
-  select c.* into v_card from public.loyalty_cards c
-  where c.shop_id = v_shop.id and c.card_number = p_card_number limit 1 for update;
+  select c.* into v_card from public.loyalty_cards c where c.shop_id = v_shop.id and c.card_number = p_card_number limit 1 for update;
   if not found then
     return query select 'card_not_found'::text, 'Cette carte ne correspond pas à ce commerce.'::text, null::text, v_shop.name, null::integer, null::integer;
     return;
   end if;
-  if exists (
-    select 1 from public.point_transactions t
-    where t.shop_id = v_shop.id and t.card_id = v_card.id
-      and t.transaction_type = 'earn' and t.note = 'Scan fidélité'
-      and t.created_at > now() - interval '20 seconds'
-  ) then
+  if exists (select 1 from public.point_transactions t where t.shop_id = v_shop.id and t.card_id = v_card.id and t.transaction_type = 'earn' and t.note = 'Scan fidélité' and t.created_at > now() - interval '20 seconds') then
     return query select 'duplicate'::text, 'Cette carte vient déjà d’être scannée. Réessayez dans quelques secondes.'::text, null::text, v_shop.name, null::integer, v_card.points;
     return;
   end if;
   v_added := v_shop.points_per_scan;
   update public.loyalty_cards set points = points + v_added where id = v_card.id returning points into v_balance;
   select c.full_name into v_name from public.customers c where c.id = v_card.customer_id;
-  insert into public.point_transactions(shop_id, card_id, transaction_type, points, note, created_by)
-  values (v_shop.id, v_card.id, 'earn', v_added, 'Scan fidélité', null);
+  insert into public.point_transactions(shop_id, card_id, transaction_type, points, note, created_by) values (v_shop.id, v_card.id, 'earn', v_added, 'Scan fidélité', null);
   return query select 'ok'::text, 'Points ajoutés.'::text, v_name, v_shop.name, v_added, v_balance;
 end;
 $$;
