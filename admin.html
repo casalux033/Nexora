@@ -87,7 +87,7 @@ function renderStores(){
  const status=active?'ACTIF':(s.status==='suspended'?'SUSPENDU':(expired?'EXPIRÉ':'INACTIF'));
  const expiry=s.subscription_expires_at?dateShort(s.subscription_expires_at):'Sans échéance';
  return '<tr><td><div class="store">'+esc(s.name)+'</div><div class="slug">'+esc(s.slug)+'</div></td><td>'+fmt(s.customerCount)+'</td><td>'+fmt(s.points)+'</td><td>'+dateShort(s.created_at)+'</td><td><span class="pill">'+status+'</span><div class="slug">'+esc(expiry)+'</div></td><td><select class="renewMonths" data-shop="'+esc(s.id)+'" style="width:85px;padding:6px;background:#0c100d;color:white;border:1px solid #344036;border-radius:7px"><option value="1">1 mois</option><option value="3">3 mois</option><option value="6">6 mois</option><option value="12">12 mois</option></select><button class="btn renewShop" data-shop="'+esc(s.id)+'" style="padding:6px 8px;margin:4px 0">Renouveler</button>'+(s.status==='suspended'?'':'<button class="btn suspendShop" data-shop="'+esc(s.id)+'" style="padding:6px 8px">Suspendre</button>')+'</td></tr>'
-}).join(''):'<tr><td colspan="5" class="empty">Aucun store trouvé.</td></tr>';
+}).join(''):'<tr><td colspan="6" class="empty">Aucun store trouvé.</td></tr>';
  const top=[...storesData].sort((a,b)=>b.points-a.points).slice(0,6),max=Math.max(1,...top.map(x=>x.points));
  $('storeBars').innerHTML=top.length?top.map(s=>'<div class="barrow"><div class="barname" title="'+esc(s.name)+'">'+esc(s.name)+'</div><div class="track"><div class="fill" style="width:'+Math.max(2,Math.round(s.points/max*100))+'%"></div></div><div class="barvalue">'+fmt(s.points)+'</div></div>').join(''):'<div class="empty">Aucun store pour le moment.</div>';
 }
