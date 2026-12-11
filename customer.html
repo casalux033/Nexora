@@ -29,6 +29,5 @@ async function loadCards(){
  for(const card of cards||[]){const customer=customers.find(c=>c.id===card.customer_id);const node=document.createElement('article');node.className='card';const info=document.createElement('div');info.innerHTML='<div class="eyebrow">CARTE NEXORA</div><h2></h2><div class="muted shop"></div><div class="points"></div><div class="muted">points disponibles</div><div class="number"></div>';info.querySelector('h2').textContent=customer?.full_name||'Votre carte';info.querySelector('.shop').textContent=shopMap[card.shop_id]||'Programme de fidélité';info.querySelector('.points').textContent=Number(card.points||0).toLocaleString('fr-FR');info.querySelector('.number').textContent=card.card_number;const qr=document.createElement('div');qr.className='qr';node.append(info,qr);$('cards').append(node);new QRCode(qr,{text:'NEXORA-CARD:'+card.card_number,width:145,height:145})}
  if(!cards?.length)note('cardsMsg','Votre compte est activé, mais aucune carte n’est encore associée.',true);
 }
-sb.auth.onAuthStateChange((event)=>{if(event==='SIGNED_IN'||event==='INITIAL_SESSION')loadCards().catch(e=>note('cardsMsg',e.message,true))});
 loadCards().catch(e=>{ $('loginPanel').classList.remove('hidden');$('cardsPanel').classList.add('hidden');note('loginMsg',e.message,true)});
 </script></body></html>
