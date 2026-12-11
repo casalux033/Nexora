@@ -62,9 +62,8 @@ async function startScanner(){
 async function onScan(decoded){
  if(busy)return;busy=true;
  try{
-  if(!/^NX-[A-Z0-9]{10}$/.test(cardNumber))throw new Error('Ce QR code ne correspond pas à une carte NEXORA.');
   const cardNumber=(decoded.startsWith('NEXORA-CARD:')?decoded.slice('NEXORA-CARD:'.length):decoded).trim();
-  if(!cardNumber)throw new Error('QR code invalide.');
+  if(!/^NX-[A-Z0-9]{10}$/.test(cardNumber))throw new Error('Ce QR code ne correspond pas à une carte NEXORA.');
   await scanner.pause(true);
   msg('scanMsg','Carte détectée. Vérification et ajout des points…');
   const response=await fetch(window.NEXORA_SUPABASE_URL+'/functions/v1/nexora-staff-scan',{method:'POST',headers:{'Content-Type':'application/json','apikey':window.NEXORA_SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({shop_slug:shopSlug,pin,card_number:cardNumber})});
