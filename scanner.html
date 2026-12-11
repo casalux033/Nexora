@@ -71,6 +71,7 @@ async function onScan(decoded){
   if(error)throw error;
   const row=Array.isArray(data)?data[0]:data;
   if(!row)throw new Error('Aucun résultat retourné.');
+  if(row.status!=='ok')throw new Error(row.message||'Scan refusé.');
   result('<div class="small muted">CLIENT RECONNU</div><h2>'+escapeHtml(row.customer_name)+'</h2><div class="small muted">'+escapeHtml(row.shop_name)+'</div><div class="big">+'+Number(row.points_added)+' points</div><div class="small">Nouveau solde : '+Number(row.new_balance)+' points</div>',true);
   msg('scanMsg','Points ajoutés avec succès.');
  }catch(e){
