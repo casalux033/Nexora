@@ -43,10 +43,10 @@ input{width:min(100%,260px);background:#0c100d;border:1px solid #344036;border-r
  <section class="panel" style="margin:18px 0">
   <div class="panel-head"><div><div class="eyebrow">APRÈS VALIDATION DU PAIEMENT</div><h2>Créer un accès commerçant</h2></div><span class="pill">ADMIN UNIQUEMENT</span></div>
   <p class="sub" style="margin:0 0 14px">Créez le compte uniquement après avoir reçu et vérifié le paiement. Le commerçant recevra ses identifiants temporaires de votre part.</p>
-  <form id="merchantAccessForm" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end">
+  <form id="merchantAccessForm" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end">
    <label style="font-size:11px;color:var(--muted)">Nom du commerce<input id="newShopName" required maxlength="120" placeholder="Ex. Café Atlas" style="display:block;width:100%;margin-top:6px"></label>
    <label style="font-size:11px;color:var(--muted)">E-mail de connexion<input id="newShopEmail" type="email" required maxlength="254" placeholder="contact@commerce.ma" style="display:block;width:100%;margin-top:6px"></label>
-   <label style="font-size:11px;color:var(--muted)">Formule (facultatif)<input id="newShopPlan" maxlength="80" placeholder="Ex. Growth" style="display:block;width:100%;margin-top:6px"></label>
+   <label style="font-size:11px;color:var(--muted)">Formule<input id="newShopPlan" maxlength="80" placeholder="Ex. Growth" style="display:block;width:100%;margin-top:6px"></label><label style="font-size:11px;color:var(--muted)">Durée payée<select id="newShopMonths" required style="display:block;width:100%;margin-top:6px;background:#0c100d;border:1px solid #344036;border-radius:9px;padding:10px 12px;color:var(--text)"><option value="1">1 mois</option><option value="3">3 mois</option><option value="6">6 mois</option><option value="12">12 mois</option></select></label>
    <button class="btn primary" id="createMerchantBtn" type="submit" style="grid-column:1/-1;justify-self:start">Créer l’accès après paiement</button>
   </form>
   <div id="merchantAccessMsg" class="status hidden" role="status"></div>
@@ -61,7 +61,7 @@ input{width:min(100%,260px);background:#0c100d;border:1px solid #344036;border-r
  <section class="layout">
   <article class="panel">
    <div class="panel-head"><div><div class="eyebrow">RÉSEAU</div><h2>Stores & commerçants</h2></div><input id="search" placeholder="Rechercher un store…" aria-label="Rechercher un store"></div>
-   <div class="tablewrap"><table><thead><tr><th>STORE</th><th>CLIENTS</th><th>POINTS</th><th>INSCRIPTION</th><th>STATUT</th></tr></thead><tbody id="storesBody"><tr><td colspan="5" class="empty">Chargement des stores…</td></tr></tbody></table></div>
+   <div class="tablewrap"><table><thead><tr><th>STORE</th><th>CLIENTS</th><th>POINTS</th><th>INSCRIPTION</th><th>ABONNEMENT</th><th>GESTION</th></tr></thead><tbody id="storesBody"><tr><td colspan="7" class="empty">Chargement des stores…</td></tr></tbody></table></div>
   </article>
   <div style="display:grid;gap:14px;align-content:start">
    <article class="panel"><div class="panel-head"><div><div class="eyebrow">RÉPARTITION</div><h2>Points par store</h2></div></div><div class="barlist" id="storeBars"><div class="empty">Chargement…</div></div></article>
@@ -81,7 +81,13 @@ function dateShort(v){if(!v)return '—';return new Intl.DateTimeFormat('fr-FR',
 function renderStores(){
  const term=$('search').value.trim().toLowerCase();
  const rows=storesData.filter(s=>(s.name+' '+s.slug).toLowerCase().includes(term));
- $('storesBody').innerHTML=rows.length?rows.map(s=>'<tr><td><div class="store">'+esc(s.name)+'</div><div class="slug">'+esc(s.slug)+'</div></td><td>'+fmt(s.customerCount)+'</td><td>'+fmt(s.points)+'</td><td>'+dateShort(s.created_at)+'</td><td><span class="pill">ACTIF</span></td></tr>').join(''):'<tr><td colspan="5" class="empty">Aucun store trouvé.</td></tr>';
+ $('storesBody').innerHTML=rows.length?rows.map(s=>{
+ const expired=s.subscription_expires_at&&new Date(s.subscription_expires_at)<=new Date();
+ const active=s.status==='active'&&!expired;
+ const status=active?'ACTIF':(s.status==='suspended'?'SUSPENDU':(expired?'EXPIRÉ':'INACTIF'));
+ const expiry=s.subscription_expires_at?dateShort(s.subscription_expires_at):'Sans échéance';
+ return '<tr><td><div class="store">'+esc(s.name)+'</div><div class="slug">'+esc(s.slug)+'</div></td><td>'+fmt(s.customerCount)+'</td><td>'+fmt(s.points)+'</td><td>'+dateShort(s.created_at)+'</td><td><span class="pill">'+status+'</span><div class="slug">'+esc(expiry)+'</div></td><td><select class="renewMonths" data-shop="'+esc(s.id)+'" style="width:85px;padding:6px;background:#0c100d;color:white;border:1px solid #344036;border-radius:7px"><option value="1">1 mois</option><option value="3">3 mois</option><option value="6">6 mois</option><option value="12">12 mois</option></select><button class="btn renewShop" data-shop="'+esc(s.id)+'" style="padding:6px 8px;margin:4px 0">Renouveler</button>'+(s.status==='suspended'?'':'<button class="btn suspendShop" data-shop="'+esc(s.id)+'" style="padding:6px 8px">Suspendre</button>')+'</td></tr>'
+}).join(''):'<tr><td colspan="5" class="empty">Aucun store trouvé.</td></tr>';
  const top=[...storesData].sort((a,b)=>b.points-a.points).slice(0,6),max=Math.max(1,...top.map(x=>x.points));
  $('storeBars').innerHTML=top.length?top.map(s=>'<div class="barrow"><div class="barname" title="'+esc(s.name)+'">'+esc(s.name)+'</div><div class="track"><div class="fill" style="width:'+Math.max(2,Math.round(s.points/max*100))+'%"></div></div><div class="barvalue">'+fmt(s.points)+'</div></div>').join(''):'<div class="empty">Aucun store pour le moment.</div>';
 }
@@ -94,7 +100,7 @@ async function init(){
  const {data:admin,error:adminError}=await sb.from('platform_admins').select('user_id').eq('user_id',user.id).maybeSingle();
  if(adminError||!admin){$('status').textContent='Accès refusé : ce compte ne possède pas les droits Super Admin.';$('status').style.color='#ffaaa3';$('storeCount').textContent='—';return;}
  const [shopRes,customerRes,cardRes,txRes]=await Promise.all([
-  sb.from('shops').select('id,name,slug,created_at').order('created_at',{ascending:false}),
+  sb.from('shops').select('id,name,slug,created_at,status,payment_status,plan,subscription_expires_at').order('created_at',{ascending:false}),
   sb.from('customers').select('id,shop_id'),
   sb.from('loyalty_cards').select('id,shop_id,points'),
   sb.from('point_transactions').select('id,shop_id,transaction_type,points,created_at').order('created_at',{ascending:false}).limit(12)
@@ -119,10 +125,10 @@ $('merchantAccessForm').addEventListener('submit',async e=>{
  if(!window.confirm('Confirmer que le paiement de ce commerçant a bien été reçu et vérifié ?'))return;
  btn.disabled=true;btn.textContent='Création sécurisée…';
  try{
-  const {data,error}=await window.nexoraSupabase.functions.invoke('nexora-admin-create-merchant',{body:{name:$('newShopName').value.trim(),email:$('newShopEmail').value.trim().toLowerCase(),plan:$('newShopPlan').value.trim()}});
+  const {data,error}=await window.nexoraSupabase.functions.invoke('nexora-admin-create-merchant',{body:{name:$('newShopName').value.trim(),email:$('newShopEmail').value.trim().toLowerCase(),plan:$('newShopPlan').value.trim(),months:Number($('newShopMonths').value)}});
   if(error)throw error;if(data?.error)throw Error(data.error);if(!data?.success)throw Error('La création du compte a échoué.');
   $('credentialEmail').textContent=data.merchant.email;$('credentialPassword').textContent=data.temporary_password;
-  credentials.classList.remove('hidden');msg.textContent='Accès créé et activé. Transmettez les identifiants au commerçant.';msg.classList.remove('hidden');
+  credentials.classList.remove('hidden');msg.textContent='Accès créé et activé jusqu’au '+dateShort(data.expires_at)+'. Transmettez les identifiants au commerçant.';msg.classList.remove('hidden');
   $('merchantAccessForm').reset();await init();
  }catch(err){msg.textContent=err.message||'Erreur pendant la création.';msg.style.color='#ffaaa3';msg.classList.remove('hidden')}
  finally{btn.disabled=false;btn.textContent='Créer l’accès après paiement'}
@@ -132,6 +138,28 @@ $('copyMerchantCredentials').addEventListener('click',async()=>{
  try{await navigator.clipboard.writeText(value);$('copyMerchantCredentials').textContent='Identifiants copiés'}catch{$('copyMerchantCredentials').textContent='Copie indisponible'}
 });
 $('search').addEventListener('input',renderStores);
+$('storesBody').addEventListener('click',async e=>{
+ const btn=e.target.closest('button[data-shop]');if(!btn)return;
+ const shopId=btn.dataset.shop;
+ if(btn.classList.contains('renewShop')){
+  const months=Number(document.querySelector('.renewMonths[data-shop="'+shopId+'"]').value);
+  if(!confirm('Confirmer que le paiement du renouvellement a bien été reçu ?'))return;
+  await manageSubscription(shopId,'renew',months);
+ }else if(btn.classList.contains('suspendShop')){
+  if(!confirm('Suspendre ce commerce ? Le commerçant perdra l’accès à son espace.'))return;
+  await manageSubscription(shopId,'suspend');
+ }
+});
+async function manageSubscription(shopId,action,months){
+ const status=$('status');status.textContent='Mise à jour de l’abonnement…';
+ try{
+  const {data,error}=await window.nexoraSupabase.functions.invoke('nexora-admin-manage-subscription',{body:{shop_id:shopId,action,months}});
+  if(error)throw error;if(data?.error)throw Error(data.error);if(!data?.success)throw Error('Mise à jour impossible.');
+  status.textContent=action==='renew'?'Abonnement renouvelé jusqu’au '+dateShort(data.expires_at)+'.':'Commerce suspendu.';
+  await init();
+ }catch(err){status.textContent='Erreur : '+(err.message||'Mise à jour impossible.');status.style.color='#ffaaa3'}
+}
+
 $('logout').addEventListener('click',async()=>{await window.nexoraSupabase.auth.signOut();location.href='./admin-login.html';});
 init().catch(e=>{$('status').textContent='Erreur inattendue : '+e.message;$('status').style.color='#ffaaa3';});
 </script>
