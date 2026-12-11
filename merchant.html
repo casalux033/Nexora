@@ -29,7 +29,7 @@ async function start(){
  shop=s;setupShopRegistrationQr(s.slug);$('shopName').textContent=s.name;showWalletLogo(s.logo_url||'');$('pointsPerScan').value=String(s.points_per_scan||1);$('openStaffScanner').href='./scanner.html?shop='+encodeURIComponent(s.slug);await loadRewards();await loadCustomers();await loadHistory();
 }
 function setupShopRegistrationQr(slug){
- const url=location.origin+location.pathname.replace(/merchant\\.html$/,'')+'client-register.html?shop='+encodeURIComponent(slug);
+ const registerUrl=new URL('./client-register.html',window.location.href);registerUrl.searchParams.set('shop',slug);const url=registerUrl.toString();
  $('shopRegisterUrl').textContent=url;$('shopRegisterQr').innerHTML='';
  if(window.QRCode)new QRCode($('shopRegisterQr'),{text:url,width:210,height:210});
  $('downloadShopQr').onclick=()=>{const canvas=$('shopRegisterQr').querySelector('canvas');const img=$('shopRegisterQr').querySelector('img');const data=canvas?canvas.toDataURL('image/png'):img?.src;if(!data){message('registerQrMsg','QR code indisponible.',true);return}const a=document.createElement('a');a.href=data;a.download='NEXORA-QR-'+slug+'.png';a.click();message('registerQrMsg','QR code téléchargé.');};
