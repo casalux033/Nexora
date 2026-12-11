@@ -39,6 +39,24 @@ input{width:min(100%,260px);background:#0c100d;border:1px solid #344036;border-r
   <article class="panel"><div class="kpi-label">POINTS EN CIRCULATION</div><div class="kpi-value" id="pointsCount">—</div><div class="kpi-note">Soldes actuels des cartes</div></article>
   <article class="panel"><div class="kpi-label">OPÉRATIONS DE POINTS</div><div class="kpi-value" id="operationCount">—</div><div class="kpi-note">Historique total</div></article>
  </section>
+ <section class="panel" style="margin:18px 0">
+  <div class="panel-head"><div><div class="eyebrow">APRÈS VALIDATION DU PAIEMENT</div><h2>Créer un accès commerçant</h2></div><span class="pill">ADMIN UNIQUEMENT</span></div>
+  <p class="sub" style="margin:0 0 14px">Créez le compte uniquement après avoir reçu et vérifié le paiement. Le commerçant recevra ses identifiants temporaires de votre part.</p>
+  <form id="merchantAccessForm" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end">
+   <label style="font-size:11px;color:var(--muted)">Nom du commerce<input id="newShopName" required maxlength="120" placeholder="Ex. Café Atlas" style="display:block;width:100%;margin-top:6px"></label>
+   <label style="font-size:11px;color:var(--muted)">E-mail de connexion<input id="newShopEmail" type="email" required maxlength="254" placeholder="contact@commerce.ma" style="display:block;width:100%;margin-top:6px"></label>
+   <label style="font-size:11px;color:var(--muted)">Formule (facultatif)<input id="newShopPlan" maxlength="80" placeholder="Ex. Growth" style="display:block;width:100%;margin-top:6px"></label>
+   <button class="btn primary" id="createMerchantBtn" type="submit" style="grid-column:1/-1;justify-self:start">Créer l’accès après paiement</button>
+  </form>
+  <div id="merchantAccessMsg" class="status hidden" role="status"></div>
+  <div id="merchantCredentials" class="status hidden" style="margin-top:12px">
+   <strong>Identifiants temporaires à transmettre au commerçant</strong>
+   <div style="margin-top:8px">E-mail : <strong id="credentialEmail"></strong></div>
+   <div style="margin-top:5px">Mot de passe temporaire : <strong id="credentialPassword" style="font-family:monospace;overflow-wrap:anywhere"></strong></div>
+   <button class="btn primary" id="copyMerchantCredentials" type="button" style="margin-top:12px">Copier les identifiants</button>
+   <p style="margin:9px 0 0">Le commerçant devra choisir un nouveau mot de passe à sa première connexion. Ne partagez ces identifiants qu’avec le commerçant concerné.</p>
+  </div>
+ </section>
  <section class="layout">
   <article class="panel">
    <div class="panel-head"><div><div class="eyebrow">RÉSEAU</div><h2>Stores & commerçants</h2></div><input id="search" placeholder="Rechercher un store…" aria-label="Rechercher un store"></div>
@@ -93,6 +111,25 @@ async function init(){
  $('recentActivity').innerHTML=txs.length?txs.slice(0,7).map(t=>'<div class="activity-item"><span><strong>'+esc(shopNames.get(t.shop_id)||'Store')+'</strong><br><span style="color:var(--muted)">'+esc(t.transaction_type==='earn'?'Points ajoutés':t.transaction_type==='redeem'?'Points utilisés':'Ajustement')+'</span></span><span>'+((t.transaction_type==='redeem'?'−':'+')+fmt(t.points))+' pts<br>'+dateShort(t.created_at)+'</span></div>').join(''):'<div class="empty">Aucune opération enregistrée.</div>';
  $('status').textContent='Accès Super Admin confirmé · Données actualisées.';
 }
+$('merchantAccessForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const btn=$('createMerchantBtn'),msg=$('merchantAccessMsg'),credentials=$('merchantCredentials');
+ msg.classList.add('hidden');credentials.classList.add('hidden');
+ if(!window.confirm('Confirmer que le paiement de ce commerçant a bien été reçu et vérifié ?'))return;
+ btn.disabled=true;btn.textContent='Création sécurisée…';
+ try{
+  const {data,error}=await window.nexoraSupabase.functions.invoke('nexora-admin-create-merchant',{body:{name:$('newShopName').value.trim(),email:$('newShopEmail').value.trim().toLowerCase(),plan:$('newShopPlan').value.trim()}});
+  if(error)throw error;if(data?.error)throw Error(data.error);if(!data?.success)throw Error('La création du compte a échoué.');
+  $('credentialEmail').textContent=data.merchant.email;$('credentialPassword').textContent=data.temporary_password;
+  credentials.classList.remove('hidden');msg.textContent='Accès créé et activé. Transmettez les identifiants au commerçant.';msg.classList.remove('hidden');
+  $('merchantAccessForm').reset();await init();
+ }catch(err){msg.textContent=err.message||'Erreur pendant la création.';msg.style.color='#ffaaa3';msg.classList.remove('hidden')}
+ finally{btn.disabled=false;btn.textContent='Créer l’accès après paiement'}
+});
+$('copyMerchantCredentials').addEventListener('click',async()=>{
+ const value='NEXORA — Accès commerçant\nE-mail : '+$('credentialEmail').textContent+'\nMot de passe temporaire : '+$('credentialPassword').textContent+'\nÀ la première connexion, choisissez un nouveau mot de passe.';
+ try{await navigator.clipboard.writeText(value);$('copyMerchantCredentials').textContent='Identifiants copiés'}catch{$('copyMerchantCredentials').textContent='Copie indisponible'}
+});
 $('search').addEventListener('input',renderStores);
 $('logout').addEventListener('click',async()=>{await window.nexoraSupabase.auth.signOut();location.href='./admin-login.html';});
 init().catch(e=>{$('status').textContent='Erreur inattendue : '+e.message;$('status').style.color='#ffaaa3';});
