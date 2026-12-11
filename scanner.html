@@ -67,13 +67,12 @@ async function onScan(decoded){
   if(!cardNumber)throw new Error('QR code invalide.');
   await scanner.pause(true);
   msg('scanMsg','Carte détectée. Vérification et ajout des points…');
-  const {data,error}=await sb.rpc('staff_scan_add_points',{p_shop_slug:shopSlug,p_pin:pin,p_card_number:cardNumber});
-  if(error)throw error;
-  const row=Array.isArray(data)?data[0]:data;
-  if(!row)throw new Error('Aucun résultat retourné.');
-  if(row.status!=='ok')throw new Error(row.message||'Scan refusé.');
-  result('<div class="small muted">CLIENT RECONNU</div><h2>'+escapeHtml(row.customer_name)+'</h2><div class="small muted">'+escapeHtml(row.shop_name)+'</div><div class="big">+'+Number(row.points_added)+' points</div><div class="small">Nouveau solde : '+Number(row.new_balance)+' points</div>',true);
-  msg('scanMsg','Points ajoutés avec succès.');
+  const response=await fetch(window.NEXORA_SUPABASE_URL+'/functions/v1/nexora-staff-scan',{method:'POST',headers:{'Content-Type':'application/json','apikey':window.NEXORA_SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({shop_slug:shopSlug,pin,card_number:cardNumber})});
+  const row=await response.json();
+  if(!response.ok||!row.success)throw new Error(row.error||'Scan refusé.');
+  const walletText=row.wallet_sync==='updated'?' · Google Wallet mis à jour':row.wallet_sync==='not_added'?' · Carte Wallet pas encore ajoutée':' · Mise à jour Wallet à vérifier';
+  result('<div class="small muted">CLIENT RECONNU</div><h2>'+escapeHtml(row.customer_name)+'</h2><div class="small muted">'+escapeHtml(row.shop_name)+'</div><div class="big">+'+Number(row.points_added)+' points</div><div class="small">Nouveau solde : '+Number(row.new_balance)+' points</div><div class="small muted">'+walletText+'</div>',true);
+  msg('scanMsg','Points ajoutés avec succès.'+walletText);
  }catch(e){
   result('<strong>'+escapeHtml(e.message||'Erreur de scan')+'</strong>',false);
   msg('scanMsg','Scan non validé.',true);
