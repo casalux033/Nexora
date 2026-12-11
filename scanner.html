@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10110f">
+<title>Scanner équipe — NEXORA</title>
+<style>
+:root{--bg:#0c0e0d;--panel:#151816;--line:#2a312c;--text:#f4f6f2;--muted:#9ba69e;--lime:#c5f36b;--red:#ff8b82}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:24px 16px 50px}.brand{font-weight:900;letter-spacing:3px;margin-bottom:32px}.mark{display:inline-grid;place-items:center;width:31px;height:31px;border-radius:9px;background:var(--lime);color:#111;margin-right:9px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:14px 0}
+.eyebrow{color:var(--lime);font-size:10px;font-weight:850;letter-spacing:2px}h1{font-size:29px;letter-spacing:-1px;margin:7px 0}h2{font-size:18px;margin:0 0 10px}
+.muted{color:var(--muted)}.small{font-size:12px}input{padding:13px;border-radius:9px;background:#0e120f;border:1px solid #354036;color:white;width:100%;margin:7px 0 13px;font-size:16px}
+.btn{border:0;border-radius:9px;padding:12px 16px;background:var(--lime);color:#111;font-weight:850;cursor:pointer;width:100%}.btn:disabled{opacity:.5}
+#reader{width:100%;overflow:hidden;border-radius:12px}#reader video{border-radius:12px}
+.result{padding:15px;border-radius:12px;background:#202a23;margin-top:14px;display:none}.result.good{border:1px solid #526d39}.result.bad{border:1px solid #75423c;color:#ffc4bd}
+.big{font-size:28px;font-weight:900;color:var(--lime)}.msg{min-height:20px;font-size:13px;margin-top:10px;color:var(--muted)}
+a{color:var(--lime);text-decoration:none}.foot{text-align:center;margin-top:24px}
+</style>
+</head>
+<body>
+<main>
+<div class="brand"><span class="mark">N</span>NEXORA</div>
+<div class="eyebrow">ESPACE ÉQUIPE</div><h1>Scanner une carte</h1>
+<p class="muted">Scannez le QR personnel du client pour ajouter automatiquement les points définis par votre commerçant.</p>
+<section class="panel" id="accessPanel">
+<h2>Accès équipe</h2>
+<label class="small muted" for="pin">Code PIN du commerce</label>
+<input id="pin" type="password" inputmode="numeric" autocomplete="one-time-code" minlength="4" maxlength="8" placeholder="Votre code PIN">
+<button class="btn" id="startBtn">Ouvrir la caméra</button>
+<div class="msg" id="accessMsg" role="status"></div>
+</section>
+<section class="panel" id="scanPanel" hidden>
+<div class="eyebrow">LECTURE DU QR CODE</div>
+<div id="reader"></div>
+<div class="msg" id="scanMsg" role="status">Placez le QR personnel du client devant la caméra.</div>
+<div class="result" id="result" aria-live="polite"></div>
+<button class="btn" id="stopBtn" type="button" style="margin-top:14px;background:#273129;color:#f4f6f2">Fermer le scanner</button>
+</section>
+<div class="foot small muted">Scanner sécurisé NEXORA · <a href="./index.html">Accueil</a></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),sb=window.nexoraSupabase;
+const params=new URLSearchParams(location.search),shopSlug=(params.get('shop')||'').trim();
+let scanner=null,busy=false,pin='';
+function msg(id,value,bad=false){$(id).textContent=value;$(id).style.color=bad?'#ff8b82':''}
+function result(html,good=true){const el=$('result');el.innerHTML=html;el.className='result '+(good?'good':'bad');el.style.display='block'}
+async function startScanner(){
+ if(!shopSlug){msg('accessMsg','Lien du scanner invalide. Demandez le bon lien à votre commerçant.',true);return}
+ if(!/^\d{4,8}$/.test($('pin').value)){msg('accessMsg','Entrez le code PIN fourni par votre commerçant.',true);return}
+ if(!window.Html5Qrcode){msg('accessMsg','Le scanner ne se charge pas. Vérifiez votre connexion puis rechargez la page.',true);return}
+ pin=$('pin').value;$('startBtn').disabled=true;
+ try{
+  $('accessPanel').hidden=true;$('scanPanel').hidden=false;
+  scanner=new Html5Qrcode('reader');
+  await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:240,height:240}},onScan,()=>{});
+ }catch(e){$('scanPanel').hidden=true;$('accessPanel').hidden=false;$('startBtn').disabled=false;msg('accessMsg',e?.message||'Impossible d’ouvrir la caméra. Autorisez son accès dans le navigateur.',true)}
+}
+async function onScan(decoded){
+ if(busy)return;busy=true;
+ try{
+  if(!decoded.startsWith('NEXORA-CARD:'))throw new Error('Ce QR code ne correspond pas à une carte NEXORA.');
+  const cardNumber=decoded.slice('NEXORA-CARD:'.length).trim();
+  if(!cardNumber)throw new Error('QR code invalide.');
+  await scanner.pause(true);
+  msg('scanMsg','Carte détectée. Vérification et ajout des points…');
+  const {data,error}=await sb.rpc('staff_scan_add_points',{p_shop_slug:shopSlug,p_pin:pin,p_card_number:cardNumber});
+  if(error)throw error;
+  const row=Array.isArray(data)?data[0]:data;
+  if(!row)throw new Error('Aucun résultat retourné.');
+  result('<div class="small muted">CLIENT RECONNU</div><h2>'+escapeHtml(row.customer_name)+'</h2><div class="small muted">'+escapeHtml(row.shop_name)+'</div><div class="big">+'+Number(row.points_added)+' points</div><div class="small">Nouveau solde : '+Number(row.new_balance)+' points</div>',true);
+  msg('scanMsg','Points ajoutés avec succès.');
+ }catch(e){
+  result('<strong>'+escapeHtml(e.message||'Erreur de scan')+'</strong>',false);
+  msg('scanMsg','Scan non validé.',true);
+ }finally{
+  setTimeout(async()=>{try{if(scanner)await scanner.resume()}catch{}busy=false},2300);
+ }
+}
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('startBtn').onclick=startScanner;
+$('stopBtn').onclick=async()=>{try{if(scanner){await scanner.stop();scanner.clear();scanner=null}}catch{}$('scanPanel').hidden=true;$('accessPanel').hidden=false;$('startBtn').disabled=false;$('pin').value='';$('result').style.display='none';msg('accessMsg','Scanner fermé.')};
+$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')startScanner()});
+if(!shopSlug)msg('accessMsg','Lien du scanner incomplet : ouvrez-le depuis votre espace commerçant.',true);
+</script>
+</body></html>
