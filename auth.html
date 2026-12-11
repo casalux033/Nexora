@@ -14,13 +14,10 @@ $('authForm').addEventListener('submit',async e=>{
   const {data:adminRecord,error:adminError}=await sb.from('platform_admins').select('user_id').eq('user_id',user.id).maybeSingle();
   if(adminError)throw adminError;
   if(adminRecord){await sb.auth.signOut();throw Error('Ce compte est réservé au Super Admin.');}
-  if(user.app_metadata?.account_type!=='merchant'){
-   await sb.auth.signOut();throw Error('Aucun accès commerçant autorisé pour ce compte. Contactez NEXORA.');
-  }
   if(user.app_metadata?.must_change_password===true){location.href='./change-password.html';return;}
   const {data:shop,error:shopError}=await sb.from('shops').select('id').eq('owner_user_id',user.id).maybeSingle();
   if(shopError)throw shopError;
-  if(!shop){await sb.auth.signOut();throw Error('Aucun commerce actif associé à ce compte. Contactez NEXORA.');}
+  if(!shop){await sb.auth.signOut();throw Error('Aucun accès commerçant actif associé à ce compte. Contactez NEXORA.');}
   location.href='./merchant.html';
  }catch(err){msg.textContent=err.message||'Une erreur est survenue.';msg.style.display='block';}
  finally{btn.disabled=false;btn.textContent='Se connecter';}
