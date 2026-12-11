@@ -62,8 +62,8 @@ async function startScanner(){
 async function onScan(decoded){
  if(busy)return;busy=true;
  try{
-  if(!decoded.startsWith('NEXORA-CARD:'))throw new Error('Ce QR code ne correspond pas à une carte NEXORA.');
-  const cardNumber=decoded.slice('NEXORA-CARD:'.length).trim();
+  if(!/^NX-[A-Z0-9]{10}$/.test(cardNumber))throw new Error('Ce QR code ne correspond pas à une carte NEXORA.');
+  const cardNumber=(decoded.startsWith('NEXORA-CARD:')?decoded.slice('NEXORA-CARD:'.length):decoded).trim();
   if(!cardNumber)throw new Error('QR code invalide.');
   await scanner.pause(true);
   msg('scanMsg','Carte détectée. Vérification et ajout des points…');
