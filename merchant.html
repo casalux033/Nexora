@@ -24,6 +24,8 @@ async function start(){
  if(!sb){$('shopName').textContent='Service indisponible';return}
  const {data:{user:u},error}=await sb.auth.getUser();if(error||!u){location.href='./auth.html';return}user=u;
  const {data:admin}=await sb.from('platform_admins').select('user_id').eq('user_id',user.id).maybeSingle();if(admin){location.href='./admin.html';return}
+ if(user.app_metadata?.account_type!=='merchant'){await sb.auth.signOut();location.href='./auth.html';return}
+ if(user.app_metadata?.must_change_password===true){location.href='./change-password.html';return}
  const {data:s,error:se}=await sb.from('shops').select('id,name,slug,created_at,logo_url,points_per_scan').eq('owner_user_id',user.id).maybeSingle();
  if(se||!s){$('shopName').textContent='Aucun commerce associé';$('customers').innerHTML='<div class="empty">Aucun commerce trouvé pour ce compte. Contactez l’administrateur NEXORA.</div>';return}
  shop=s;setupShopRegistrationQr(s.slug);$('shopName').textContent=s.name;showWalletLogo(s.logo_url||'');$('pointsPerScan').value=String(s.points_per_scan||1);$('openStaffScanner').href='./scanner.html?shop='+encodeURIComponent(s.slug);await loadRewards();await loadCustomers();await loadHistory();
