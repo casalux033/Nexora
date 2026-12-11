@@ -19,7 +19,7 @@ input{width:min(100%,260px);background:#0c100d;border:1px solid #344036;border-r
 .tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:570px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #29312b}th{font-size:10px;color:var(--muted);letter-spacing:1px;font-weight:800}td{font-size:12px}.store{font-weight:800}.slug{font-size:10px;color:var(--muted)}.pill{display:inline-block;border:1px solid #3c5137;background:#1d2b1c;color:var(--lime);padding:4px 8px;border-radius:20px;font-size:10px;font-weight:800}
 .barlist{display:grid;gap:13px}.barrow{display:grid;grid-template-columns:100px 1fr 54px;align-items:center;gap:9px;font-size:11px}.barname{color:#dfe7df;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.track{height:8px;border-radius:20px;background:#28312a;overflow:hidden}.fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#86b93e,var(--lime))}.barvalue{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
 .activity{display:grid;gap:10px}.activity-item{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #29312b;padding-bottom:10px;font-size:12px}.activity-item span:last-child{color:var(--muted);white-space:nowrap}
-.status{padding:13px 15px;border:1px solid #344036;border-radius:11px;background:#151d17;color:#d8e9d2;font-size:12px;margin-top:16px}.empty{text-align:center;color:var(--muted);padding:24px}.hidden{display:none!important}
+.status{padding:13px 15px;border:1px solid #344036;border-radius:11px;background:#151d17;color:#d8e9d2;font-size:12px;margin-top:16px}.empty{text-align:center;color:var(--muted);padding:24px}.hidden{display:none!important}.expiry-alert{display:none;margin:0 0 16px;padding:14px 16px;border:1px solid #765b2c;border-radius:12px;background:#2a2112;color:#ffe2a3;font-size:12px}.expiry-alert strong{display:block;font-size:14px;margin-bottom:4px}.expiry-alert.show{display:block}
 @media(max-width:850px){.kpis{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}
 @media(max-width:520px){.shell{padding:0 15px}header{height:66px}.headright{gap:7px}.headright #adminEmail{display:none}h1{font-size:28px}.kpis{gap:9px}.panel{padding:15px}.kpi-value{font-size:25px}}
 @media(max-width:700px){#merchantAccessForm{grid-template-columns:1fr!important}#merchantAccessForm button{width:100%}}
@@ -58,6 +58,7 @@ input{width:min(100%,260px);background:#0c100d;border:1px solid #344036;border-r
    <p style="margin:9px 0 0">Le commerçant devra choisir un nouveau mot de passe à sa première connexion. Ne partagez ces identifiants qu’avec le commerçant concerné.</p>
   </div>
  </section>
+ <section id="expiryAlert" class="expiry-alert" role="status" aria-live="polite"><strong>Abonnements à renouveler bientôt</strong><span id="expiryAlertText"></span></section>
  <section class="layout">
   <article class="panel">
    <div class="panel-head"><div><div class="eyebrow">RÉSEAU</div><h2>Stores & commerçants</h2></div><input id="search" placeholder="Rechercher un store…" aria-label="Rechercher un store"></div>
@@ -79,6 +80,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let storesData=[];
 function dateShort(v){if(!v)return '—';return new Intl.DateTimeFormat('fr-FR',{day:'2-digit',month:'short',year:'numeric'}).format(new Date(v));}
 function renderStores(){
+ const now=new Date();const soon=storesData.filter(s=>s.status==='active'&&s.subscription_expires_at&&((new Date(s.subscription_expires_at)-now)/86400000)>=0&&((new Date(s.subscription_expires_at)-now)/86400000)<=7).sort((a,b)=>new Date(a.subscription_expires_at)-new Date(b.subscription_expires_at));
+ const alert=$('expiryAlert');if(alert){if(soon.length){$('expiryAlertText').textContent=soon.length+' commerce(s) ont un abonnement qui expire dans les 7 prochains jours : '+soon.map(s=>s.name+' ('+dateShort(s.subscription_expires_at)+')').join(', ')+'. Pensez à vérifier le paiement avant de renouveler.';alert.classList.add('show')}else{alert.classList.remove('show')}}
  const term=$('search').value.trim().toLowerCase();
  const rows=storesData.filter(s=>(s.name+' '+s.slug).toLowerCase().includes(term));
  $('storesBody').innerHTML=rows.length?rows.map(s=>{
